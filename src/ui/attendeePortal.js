@@ -36,18 +36,33 @@ function attendeeOverviewPage(state, ctx) {
       <div class="gps-strip-info">
         <div class="stat-icon">${icon('compass')}</div>
         <div>
-          <div class="strong">${esc(state.gps.status)}</div>
+          <div class="strong">${esc(state.gps.status)} · ${badge(ctx.radioProfile.label, ctx.radioProfile.mode === 'high' ? 'red' : ctx.radioProfile.mode === 'balanced' ? 'amber' : 'green')}</div>
           <div class="meta-text mono">
-            Lat ${state.gps.lat.toFixed(5)} · Lng ${state.gps.lng.toFixed(5)} · Zone: ${esc(currentZone?.name || 'Perimeter')} (${ctx.zoneMatch.inside ? 'Inside geofence' : `${ctx.zoneMatch.distanceMeters} m away`})
+            Lat ${state.gps.lat.toFixed(5)} · Lng ${state.gps.lng.toFixed(5)} · ${esc(ctx.radioProfile.rfBand)} (${ctx.radioProfile.gpsIntervalMs / 1000}s GNSS · Battery ${state.battery.pct}%)
           </div>
         </div>
       </div>
       <div class="toolbar">
+        <div class="segmented" role="group" aria-label="Power and frequency mode">
+          ${[
+            ['auto', 'Auto RF'],
+            ['low', 'Low-Freq Eco'],
+            ['high', 'High-Freq']
+          ]
+            .map(
+              ([m, lbl]) =>
+                `<button type="button" class="seg-btn ${state.manualPowerMode === m ? 'is-active' : ''}" data-action="set-power-mode" data-mode="${m}">${lbl}</button>`
+            )
+            .join('')}
+        </div>
         <button type="button" class="btn ${state.gps.mode === 'live' ? 'btn-primary' : 'btn-outline'} btn-sm" data-action="toggle-live-gps">
-          ${icon('navigation')}<span>${state.gps.mode === 'live' ? 'Stop Live GPS' : 'Use Real Device GPS'}</span>
+          ${icon('navigation')}<span>${state.gps.mode === 'live' ? 'Stop GPS' : 'Real GPS'}</span>
         </button>
-        <button type="button" class="btn btn-ghost btn-sm" data-action="simulate-gps-stage">
-          ${icon('map')}<span>Test Near Main Stage</span>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="dead-reckoning-step">
+          ${icon('compass')}<span>Indoor Step (+12m)</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="mesh-relay-sos">
+          ${icon('radio')}<span>Mesh Relay</span>
         </button>
       </div>
     </div>

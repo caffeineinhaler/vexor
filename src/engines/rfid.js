@@ -315,3 +315,22 @@ export async function startCameraQrScanner(videoEl, canvasEl, onCode, onError) {
     if (videoEl) videoEl.srcObject = null;
   };
 }
+
+/**
+ * High-Frequency UHF RAIN RFID (860-960 MHz) batch portal sweep.
+ * Evaluates multiple wristbands crossing a wide gate simultaneously in milliseconds.
+ */
+export function evaluateUhfPortalBurst(tags = [], { attendees = [], gate = null, direction = 'entry' } = {}) {
+  const results = [];
+  for (const rawTag of tags) {
+    results.push(
+      evaluateWristbandScan(rawTag, {
+        attendees,
+        gate,
+        direction,
+        overrideAntiPassback: false
+      })
+    );
+  }
+  return results;
+}

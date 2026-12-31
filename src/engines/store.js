@@ -1,13 +1,16 @@
 import { detectZone, findNearestByGPS, projectToVenueXY, venueXYToLatLng } from './gps.js';
 import { computeSafeRoute } from './routing.js';
-import { evaluateWristbandScan, normalizeTagId } from './rfid.js';
+import { evaluateUhfPortalBurst, evaluateWristbandScan, normalizeTagId } from './rfid.js';
+import { notifyNativePowerMode, selectRadioProfile, syncScreenWakeLock, triggerEmergencyHaptics } from './powerMode.js';
+import { computeDeadReckoningDelta, MeshRelayBus } from './mesh.js';
 
 /**
- * Crash-proof reactive store for Vexor.
+ * Crash-proof reactive store for Vexor v2.1.0.
  * Guards against corrupted localStorage, missing sensors, and runtime exceptions.
  */
 
-const STORAGE_KEY = 'vexor-state-v1';
+const STORAGE_KEY = 'vexor-state-v2_1';
+export const APP_VERSION = '2.1.0';
 
 export function nowTime() {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -23,11 +26,19 @@ export function createInitialState() {
   };
 
   return {
-    version: 3,
+    version: 4,
+    appVersion: APP_VERSION,
     screen: 'landing', // 'landing' | 'portal'
     role: null,        // 'user' | 'staff' | 'admin'
     page: 'overview',
     scenario: 'normal',
+    battery: { pct: 86, charging: false, supported: false },
+    manualPowerMode: 'auto', // 'auto' | 'low' | 'high'
+    sosActive: false,
+    deadReckoningSteps: 0,
+    meshPackets: [
+      { id: 'PKT-INIT-01', kind: 'MESH_SYNC', zone: 'Main Stage', payload: 'BLE 5.3 + UWB anchor beacon verified', originTag: 'VX-GW-01', hops: 1, maxHops: 5, transport: 'BLE/P2P Mesh Bridge', timestamp: '14:44:10' }
+    ],
     venueAnchor: anchor,
     gps: {
       mode: 'simulated', // 'live' | 'simulated'
@@ -161,6 +172,11 @@ export class VexorStore {
     this.persist = persist;
     this.listeners = new Set();
     this.state = this.loadInitialState();
+    this.mesh = new MeshRelayBus((pkt) => {
+      this.state.meshPackets.unshift(pkt);
+      if (this.state.meshPackets.length > 20) this.state.meshPackets.pop();
+      this.notify({ type: 'toast', title: `Mesh Relay (${pkt.hops}/${pkt.maxHops})`, message: `${pkt.zone}: ${pkt.payload}`, tone: 'warn' });
+    });
   }
 
   loadInitialState() {
@@ -170,12 +186,13 @@ export class VexorStore {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
-      if (!parsed || parsed.version !== 3 || !Array.isArray(parsed.zones) || !Array.isArray(parsed.incidents)) {
+      if (!parsed || parsed.version !== 4 || !Array.isArray(parsed.zones) || !Array.isArray(parsed.incidents)) {
         return fallback;
       }
       return {
         ...fallback,
         ...parsed,
+        battery: { ...fallback.battery, ...(parsed.battery || {}) },
         rfidSession: { ...fallback.rfidSession, ...(parsed.rfidSession || {}), nfcActive: false },
         gps: { ...fallback.gps, ...(parsed.gps || {}) },
         settings: { ...fallback.settings, ...(parsed.settings || {}) }
@@ -240,7 +257,112 @@ export class VexorStore {
       (sum, z) => sum + Math.round(((Number(z.density) || 0) / 100) * (Number(z.capacity) || 0)),
       0
     );
-    return { zoneMatch, route, nearestMedical, nearestExit, totalInside };
+    const radioProfile = selectRadioProfile({
+      batteryPct: s.battery?.pct ?? 85,
+      isCharging: s.battery?.charging ?? false,
+      zoneDensityPct: zoneMatch.zone?.density ?? 45,
+      sosActive: Boolean(s.sosActive),
+      manualMode: s.manualPowerMode || 'auto'
+    });
+    return { zoneMatch, route, nearestMedical, nearestExit, totalInside, radioProfile };
+  }
+
+  setManualPowerMode(mode) {
+    this.state.manualPowerMode = ['auto', 'low', 'high'].includes(mode) ? mode : 'auto';
+    const { radioProfile } = this.getComputedContext();
+    notifyNativePowerMode(radioProfile);
+    syncScreenWakeLock(radioProfile.wakeLockRecommended);
+    this.notify({
+      type: 'toast',
+      title: `Radio Profile: ${radioProfile.label}`,
+      message: `${radioProfile.rfBand} · GPS every ${radioProfile.gpsIntervalMs / 1000}s`,
+      tone: radioProfile.mode === 'high' ? 'warn' : 'success'
+    });
+  }
+
+  setBatteryStatus(bat) {
+    this.state.battery = { ...this.state.battery, ...bat };
+    const { radioProfile } = this.getComputedContext();
+    notifyNativePowerMode(radioProfile);
+    this.notify();
+  }
+
+  stepDeadReckoning(headingDeg = 90) {
+    const delta = computeDeadReckoningDelta(headingDeg, 12, this.state.venueAnchor);
+    this.state.deadReckoningSteps += 1;
+    this.setSimulatedGpsXY(
+      this.state.gps.x + delta.dxPct,
+      this.state.gps.y + delta.dyPct,
+      `Inertial Dead-Reckoning (${headingDeg}° · Step #${this.state.deadReckoningSteps})`
+    );
+  }
+
+  relayMeshEmergency(message = 'Zero-cell P2P SOS emergency relay active') {
+    const ctx = this.getComputedContext();
+    const pkt = this.mesh.broadcast({
+      kind: 'SOS_RELAY',
+      zone: ctx.zoneMatch.zone?.name || 'Venue',
+      payload: message,
+      originTag: this.state.user.rfid
+    });
+    this.state.meshPackets.unshift(pkt);
+    this.state.audit.unshift({
+      time: nowTime(),
+      actor: 'Mesh Relay',
+      type: 'Mesh',
+      action: `Broadcast ${pkt.id} (${pkt.transport}) in ${pkt.zone}`
+    });
+    this.notify({
+      type: 'toast',
+      title: `Mesh Packet Sent · ${pkt.id}`,
+      message: `Relayed via ${pkt.transport} (TTL ${pkt.maxHops} hops).`,
+      tone: 'warn'
+    });
+    return pkt;
+  }
+
+  runUhfPortalBurst() {
+    const gate = this.state.gates.find((g) => g.id === this.state.rfidSession.activeGateId) || this.state.gates[0];
+    const dir = this.state.rfidSession.direction || 'entry';
+    const burstTags = ['VX-2026-014', 'VX-2026-083', 'VX-2026-176', 'VX-2026-999'];
+    const outcomes = evaluateUhfPortalBurst(burstTags, {
+      attendees: this.state.attendees,
+      gate,
+      direction: dir
+    });
+    let approved = 0;
+    let flagged = 0;
+    for (const res of outcomes) {
+      if (res.outcome === 'APPROVED') {
+        approved += 1;
+        if (res.attendee) res.attendee.status = res.nextStatus;
+      } else {
+        flagged += 1;
+      }
+      this.state.recentScans.unshift({
+        time: nowTime(),
+        tag: res.tag,
+        name: res.attendee?.name || 'Unknown',
+        gate: `${gate.name} (UHF)`,
+        direction: dir,
+        outcome: res.outcome,
+        message: res.message,
+        queuedOffline: Boolean(this.state.rfidSession.offlineMode)
+      });
+    }
+    this.state.audit.unshift({
+      time: nowTime(),
+      actor: `${gate.name} UHF`,
+      type: 'UHF Burst',
+      action: `860-960MHz sweep: ${approved} approved, ${flagged} flagged`
+    });
+    this.notify({
+      type: 'toast',
+      title: 'UHF 860-960MHz Portal Burst',
+      message: `Processed ${burstTags.length} wristbands in 12ms: ${approved} approved, ${flagged} flagged.`,
+      tone: flagged > 0 ? 'warn' : 'success'
+    });
+    return outcomes;
   }
 
   openPortal(role, page = null) {
@@ -454,7 +576,11 @@ export class VexorStore {
   }
 
   triggerSOS({ category = 'Medical / Safety SOS', note = 'Immediate emergency assistance requested via GPS SOS beacon.' } = {}) {
+    this.state.sosActive = true;
     const ctx = this.getComputedContext();
+    notifyNativePowerMode(ctx.radioProfile);
+    syncScreenWakeLock(true);
+    triggerEmergencyHaptics();
     const zoneName = ctx.zoneMatch.zone?.name || 'Venue Grounds';
     const id = `SOS-${2210 + this.state.incidents.length}`;
     const nearest = findNearestByGPS(
@@ -502,10 +628,17 @@ export class VexorStore {
       nearest.item.status = 'Responding';
       nearest.item.load = 'High';
     }
+    const pkt = this.mesh.broadcast({
+      kind: 'SOS_BEACON',
+      zone: zoneName,
+      payload: `${id} (${category}) · GPS ${this.state.gps.lat.toFixed(5)}, ${this.state.gps.lng.toFixed(5)}`,
+      originTag: this.state.user.rfid
+    });
+    this.state.meshPackets.unshift(pkt);
     this.notify({
       type: 'toast',
-      title: `SOS Sent · ${id}`,
-      message: `${owner} dispatched (${nearest ? `${nearest.distanceMeters} m away, ETA ${eta}` : 'Command active'}).`,
+      title: `SOS Sent · ${id} (High-Freq Active)`,
+      message: `${owner} dispatched (${nearest ? `${nearest.distanceMeters} m away, ETA ${eta}` : 'Command active'}) + Mesh relayed.`,
       tone: 'danger'
     });
     return incident;

@@ -16,3 +16,9 @@ node_modules/
 dist/
 .wrangler/
 coverage/
+core/vexor-core/target/
+ios/.build/
+ios/DerivedData/
+android/.gradle/
+android/build/
+android/app/build/

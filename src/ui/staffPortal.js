@@ -106,6 +106,9 @@ function staffScannerPage(state) {
             <button type="button" class="btn ${sess.nfcActive ? 'btn-success' : 'btn-outline'} btn-sm" data-action="toggle-web-nfc">
               ${icon('radio')}<span>${sess.nfcActive ? 'NFC Listening… (Stop)' : 'Start Web NFC'}</span>
             </button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="uhf-portal-burst">
+              ${icon('activity')}<span>UHF 860–960MHz Portal Burst</span>
+            </button>
             <button type="button" class="btn btn-outline btn-sm" data-action="toggle-camera-qr" id="cameraToggleBtn">
               ${icon('camera')}<span>Camera QR Scan</span>
             </button>

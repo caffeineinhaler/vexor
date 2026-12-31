@@ -516,9 +516,9 @@ function adminSettingsPage(state, storedTheme) {
           </div>
 
           <div class="edge-box">
-            <h3>Recommended Free High-Traffic Hosting: Cloudflare Pages</h3>
+            <h3>Adaptive Low/High-Freq &amp; Zero-Crash Architecture (v${esc(state.appVersion)})</h3>
             <p class="edge-copy">
-              Railway's trial limits stop containers under load. Vexor builds to a zero-server static edge bundle (<code>dist/</code>) with an offline Service Worker (<code>sw.js</code>) ready for <strong>Cloudflare Pages Free Tier</strong> (unlimited static bandwidth &amp; global CDN PoPs) or <strong>GitHub Pages</strong>.
+              Active Profile: <strong>${esc(state.manualPowerMode.toUpperCase())}</strong> · Rust native core (<code>core/vexor-core</code>) + Cloudflare Pages static edge bundle (<code>dist/</code>) + offline Service Worker (<code>sw.js</code>) + BLE/P2P Mesh store-and-forward (<strong>${state.meshPackets.length}</strong> relayed packets).
             </p>
             <pre class="code-mini" tabindex="0"><code>npm run build
 npx wrangler pages deploy dist --project-name=vexor-web</code></pre>

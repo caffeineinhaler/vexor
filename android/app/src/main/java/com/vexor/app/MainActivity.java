@@ -3,15 +3,20 @@ package com.vexor.app;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -29,11 +34,15 @@ public class MainActivity extends Activity {
     private static final String PREFS_NAME = "VexorPrefs";
     private static final String KEY_SERVER_URL = "server_url";
     private static final String DEFAULT_URL = "https://vexor-web.pages.dev";
+    private static final String APP_VERSION = "2.1.0";
     private static final int PERMISSION_REQUEST_CODE = 1001;
 
     private WebView webView;
     private ProgressBar progressBar;
+    private LocationManager locationManager;
+    private LocationListener adaptiveLocationListener;
     private String serverUrl;
+    private String activePowerMode = "low";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +83,7 @@ public class MainActivity extends Activity {
         root.addView(webView, wvParams);
 
         setContentView(root);
+        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         configureWebView();
         requestHardwarePermissions();
 
@@ -119,7 +129,9 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " VexorApp/2.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " VexorApp/" + APP_VERSION);
+
+        webView.addJavascriptInterface(new VexorNativeBridge(), "VexorNativeBridge");
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -161,6 +173,51 @@ public class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    private void applyAdaptiveGpsSchedule(String mode, long intervalMs) {
+        activePowerMode = mode != null ? mode : "low";
+        if (locationManager == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        try {
+            if (adaptiveLocationListener != null) {
+                locationManager.removeUpdates(adaptiveLocationListener);
+            }
+            adaptiveLocationListener = new LocationListener() {
+                @Override
+                public void onLocationChanged(Location location) {
+                    // Available for native-to-web push telemetry when needed
+                }
+            };
+            String provider = "high".equals(activePowerMode)
+                    ? LocationManager.GPS_PROVIDER
+                    : LocationManager.NETWORK_PROVIDER;
+            float minDistance = "high".equals(activePowerMode) ? 1.0f : 12.0f;
+            if (locationManager.isProviderEnabled(provider)) {
+                locationManager.requestLocationUpdates(provider, Math.max(1000L, intervalMs), minDistance, adaptiveLocationListener);
+            }
+        } catch (SecurityException ignored) {
+        }
+    }
+
+    public class VexorNativeBridge {
+        @JavascriptInterface
+        public String getAppVersion() {
+            return APP_VERSION;
+        }
+
+        @JavascriptInterface
+        public void setPowerProfile(final String mode, final long gpsIntervalMs) {
+            runOnUiThread(() -> applyAdaptiveGpsSchedule(mode, gpsIntervalMs));
+        }
+
+        @JavascriptInterface
+        public void relayMeshPacket(final String jsonPacket) {
+            // Hook point for Android Nearby Connections / BLE Mesh transport in hardware builds
+        }
     }
 
     private void showUrlSetupDialog() {
@@ -243,12 +300,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (locationManager != null && adaptiveLocationListener != null) {
+            locationManager.removeUpdates(adaptiveLocationListener);
+        }
         webView.onPause();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (locationManager != null && adaptiveLocationListener != null) {
+            locationManager.removeUpdates(adaptiveLocationListener);
+        }
         webView.destroy();
     }
 }

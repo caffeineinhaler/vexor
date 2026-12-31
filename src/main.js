@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
-import { VexorStore } from './engines/store.js';
+import { VexorStore, APP_VERSION } from './engines/store.js';
 import { watchLiveGPS } from './engines/gps.js';
+import { probeBatteryStatus } from './engines/powerMode.js';
 import { createHidScannerListener, startCameraQrScanner, startWebNfcScan } from './engines/rfid.js';
 import { buildAuditCsv, triggerFileDownload } from './engines/telemetry.js';
 import { esc, icon, vexorLogo } from './ui/icons.js';
@@ -131,6 +132,7 @@ function renderPortalShell(state, ctx, storedTheme) {
         </div>
         <div class="chip-row">
           <span class="badge badge-blue">${esc(actorName)}</span>
+          <span class="badge badge-muted mono">v${esc(APP_VERSION)}</span>
         </div>
         <nav class="nav-stack" aria-label="Primary">${navButtons}</nav>
         <div class="sidebar-footer">
@@ -398,6 +400,19 @@ function bindEvents() {
         store.setSimulatedGpsXY(21, 26, 'Simulated GPS near Main Stage Plaza');
         pushToast('GPS Updated', 'Moved simulated pin near Main Stage — safe route updated.', 'info');
         break;
+      case 'set-power-mode':
+        store.setManualPowerMode(target.getAttribute('data-mode'));
+        break;
+      case 'dead-reckoning-step':
+        store.stepDeadReckoning(115);
+        pushToast('Dead-Reckoning Step', 'Estimated +12m indoor heading shift without satellite GPS.', 'info');
+        break;
+      case 'mesh-relay-sos':
+        store.relayMeshEmergency('Peer-to-peer zero-cell relay heartbeat / SOS packet');
+        break;
+      case 'uhf-portal-burst':
+        store.runUhfPortalBurst();
+        break;
       case 'route-goal':
         store.setRouteGoal(target.getAttribute('data-goal'));
         break;
@@ -614,3 +629,4 @@ store.subscribe((_, event) => {
 bindEvents();
 renderApp();
 registerServiceWorker();
+probeBatteryStatus((bat) => store.setBatteryStatus(bat));
