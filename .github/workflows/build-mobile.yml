@@ -1,4 +1,4 @@
-name: Vexor Native Mobile Builds (Android APK & iOS IPA)
+name: Vexor Native Android Build (Kotlin Compose + Rust NDK)
 
 on:
   push:
@@ -13,29 +13,17 @@ permissions:
 
 jobs:
   build-android:
-    name: Android APK + Rust NDK
+    name: Native Android APK (Kotlin + Compose + Rust NDK)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Build and sync offline web bundle
-        run: |
-          npm ci
-          npm test
-          npm run build
-          npm run sync:mobile
 
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Install Rust Android targets
+      - name: Install Rust Android NDK targets
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
@@ -43,7 +31,7 @@ jobs:
       - name: Run Rust Core unit tests
         run: cargo test --manifest-path core/vexor-core/Cargo.toml
 
-      - name: Build Rust NDK shared libraries (.so)
+      - name: Compile Rust NDK shared libraries (.so)
         run: |
           NDK_DIR="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}"
           if [ -z "$NDK_DIR" ] && [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME/ndk" ]; then
@@ -53,19 +41,18 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.1.10909125"
             NDK_DIR="$ANDROID_HOME/ndk/26.1.10909125"
           fi
-          echo "Using Android NDK: $NDK_DIR"
           TOOLCHAIN="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin"
 
-          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android21-clang"
-          export CC_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android21-clang"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android24-clang"
+          export CC_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android24-clang"
           export AR_aarch64_linux_android="$TOOLCHAIN/llvm-ar"
 
-          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$TOOLCHAIN/armv7a-linux-androideabi21-clang"
-          export CC_armv7_linux_androideabi="$TOOLCHAIN/armv7a-linux-androideabi21-clang"
+          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$TOOLCHAIN/armv7a-linux-androideabi24-clang"
+          export CC_armv7_linux_androideabi="$TOOLCHAIN/armv7a-linux-androideabi24-clang"
           export AR_armv7_linux_androideabi="$TOOLCHAIN/llvm-ar"
 
-          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$TOOLCHAIN/x86_64-linux-android21-clang"
-          export CC_x86_64_linux_android="$TOOLCHAIN/x86_64-linux-android21-clang"
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$TOOLCHAIN/x86_64-linux-android24-clang"
+          export CC_x86_64_linux_android="$TOOLCHAIN/x86_64-linux-android24-clang"
           export AR_x86_64_linux_android="$TOOLCHAIN/llvm-ar"
 
           cargo build --manifest-path core/vexor-core/Cargo.toml --release --target aarch64-linux-android
@@ -85,16 +72,20 @@ jobs:
         with:
           gradle-version: "8.5"
 
-      - name: Build Android Debug and Release APKs
+      - name: Compile Native Kotlin Jetpack Compose APKs
         run: gradle -p android assembleDebug assembleRelease --no-daemon
 
-      - name: Verify and package APKs
+      - name: Verify native APK contents (Zero WebView, Rust NDK + Compose)
         run: |
           mkdir -p artifacts/android
           cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/android/Vexor-android-debug.apk
           cp android/app/build/outputs/apk/release/app-release-unsigned.apk artifacts/android/Vexor-android-release-unsigned.apk
           ls -lh artifacts/android/
-          unzip -l artifacts/android/Vexor-android-debug.apk | grep -E "libvexor_core\.so|assets/www/index\.html"
+          unzip -l artifacts/android/Vexor-android-debug.apk | grep -E "libvexor_core\.so|classes\.dex"
+          if unzip -l artifacts/android/Vexor-android-debug.apk | grep -q "assets/www"; then
+            echo "ERROR: Unexpected WebView assets found inside native APK"
+            exit 1
+          fi
 
       - name: Upload Android APK artifacts
         uses: actions/upload-artifact@v4
@@ -102,69 +93,10 @@ jobs:
           name: Vexor-Android-APKs
           path: artifacts/android/*.apk
 
-  build-ios:
-    name: iOS IPA + Rust StaticLib
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Build and sync offline web bundle
-        run: |
-          npm ci
-          npm run build
-          npm run sync:mobile
-
-      - name: Install Rust iOS target
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-ios
-
-      - name: Build Rust static library (aarch64-apple-ios)
-        run: |
-          cargo test --manifest-path core/vexor-core/Cargo.toml
-          cargo build --manifest-path core/vexor-core/Cargo.toml --release --target aarch64-apple-ios
-          mkdir -p ios/Vexor/Libs
-          cp core/vexor-core/target/aarch64-apple-ios/release/libvexor_core.a ios/Vexor/Libs/libvexor_core.a
-          lipo -info ios/Vexor/Libs/libvexor_core.a
-
-      - name: Archive unsigned iOS app with Xcode
-        run: |
-          xcodebuild -version
-          xcodebuild archive \
-            -project ios/Vexor.xcodeproj \
-            -scheme Vexor \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -archivePath ios/build/Vexor.xcarchive \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM=""
-
-      - name: Package and verify unsigned IPA
-        run: |
-          mkdir -p artifacts/ios/Payload
-          cp -R ios/build/Vexor.xcarchive/Products/Applications/Vexor.app artifacts/ios/Payload/
-          (cd artifacts/ios && zip -qry Vexor-ios-unsigned.ipa Payload && rm -rf Payload)
-          ls -lh artifacts/ios/Vexor-ios-unsigned.ipa
-          unzip -l artifacts/ios/Vexor-ios-unsigned.ipa | grep -E "Vexor\.app/(Vexor|Info\.plist|www/index\.html)"
-
-      - name: Upload iOS IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Vexor-iOS-IPA
-          path: artifacts/ios/Vexor-ios-unsigned.ipa
-
   release-binaries:
-    name: Attach Mobile Binaries to GitHub Release
+    name: Attach Native Android APKs to GitHub Release
     if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
-    needs: [build-android, build-ios]
+    needs: [build-android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -173,7 +105,7 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Upload APKs and IPA to tag release
+      - name: Publish Tag Release with Native APKs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -182,5 +114,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --clobber
           else
-            gh release create "$TAG" release-assets/* --title "Vexor $TAG — Native Android APK & iOS IPA" --notes "Automated native mobile builds including zero-GC Rust core and offline-bundled venue intelligence."
+            gh release create "$TAG" release-assets/* --title "Vexor $TAG — Native Kotlin Compose Android + TypeScript/WASM Web" --notes "100% native Kotlin Jetpack Compose + Rust NDK Android APKs (zero WebView) paired with TypeScript + React + Rust WebAssembly web dashboard."
           fi

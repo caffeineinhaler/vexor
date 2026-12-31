@@ -1,9 +1,9 @@
 [package]
 name = "vexor-core"
-version = "2.2.0"
+version = "3.0.0"
 edition = "2021"
 license = "MIT"
-description = "Zero-GC battery-optimal GPS geodesy, adaptive RF/power state machine, and crowd safety core for Vexor (Android/iOS/Wasm)."
+description = "Zero-GC battery-optimal GPS geodesy, Kalman GNSS filter, adaptive RF/power state machine, and crowd safety core for Vexor (Android NDK & WebAssembly)."
 
 [lib]
 crate-type = ["rlib", "staticlib", "cdylib"]

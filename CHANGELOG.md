@@ -2,6 +2,18 @@
 
 All notable changes to **Vexor** follow [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-12-31
+
+### Breaking / Major Architecture Upgrade
+- **100% Native Android App (`android/`) — Zero WebView**: Removed WebView wrappers completely and rebuilt the Android application in **Kotlin + Jetpack Compose (Material 3)** featuring:
+  - Native Compose `Canvas` tactical venue map with animated Dijkstra evacuation vectors, thermal crowd saturation halos, and compass heading beams.
+  - Real `LocationManager` + `GnssStatus` satellite tracking (`used/visible`, L1/L5 carrier band detection) + Kalman GNSS filtering via Rust JNI.
+  - Real hardware `SensorManager` barometer altitude, step detector pedometer, and magnetometer azimuth indoor dead-reckoning.
+  - Native `CameraX` + `ZXing` live QR wristband scanner, `NfcAdapter.enableReaderMode` ISO-14443/NDEF reader, USB/BT HID scanner capture, and `UHF 860–960MHz` portal sweep mode.
+  - Native Android `SQLiteOpenHelper` offline scan queue, BLE SOS advertising relay, emergency `VibrationEffect` haptics, and `ACTION_SEND` CSV audit export.
+- **Website Migrated to TypeScript 5 + React 19 + Rust WebAssembly (`src/`, `core/vexor-core`)**: Strict TypeScript static types, React 19 UI, animated 60fps Canvas corridor particle simulator, accessible `<dialog>` modals, responsive container-query tables, light/dark color schemes, and `core/vexor-core` compiled to `vexor_core.wasm`.
+- **Removed iOS Target**: Removed `ios/` project and macOS iOS CI job to focus dedicated engineering velocity on Web and Native Android.
+
 ## [2.2.0] - 2026-12-31
 
 ### Added & Verified

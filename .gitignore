@@ -1,27 +1,30 @@
-# Operating-system files
+# OS & Editor
 .DS_Store
 Thumbs.db
-
-# Editor settings
-.vscode/
+*.swp
+*.swo
 .idea/
+.vscode/
 
-# Local environment files
+# Secrets & local keys
+*.jks
+*.keystore
+*.p8
+*.p12
 .env
 .env.*
-!.env.example
 
 # Dependencies & build outputs
 node_modules/
 dist/
 .wrangler/
 coverage/
+public/vexor_core.wasm
 core/vexor-core/target/
-ios/.build/
-ios/DerivedData/
 android/.gradle/
 android/build/
 android/app/build/
 android/app/src/main/jniLibs/
-ios/Vexor/Libs/
-ios/build/
+artifacts/
+*.apk
+*.aab

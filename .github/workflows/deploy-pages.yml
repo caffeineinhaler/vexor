@@ -1,4 +1,4 @@
-name: Vexor CI/CD (Web, Rust Core & Mobile Checks)
+name: Vexor CI/CD (Rust WASM, TypeScript Web & GitHub Pages)
 
 on:
   push:
@@ -18,24 +18,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  rust-core:
+  rust-and-wasm:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Rust WASM target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
       - name: Test Rust Core (vexor-core)
         run: cargo test --manifest-path core/vexor-core/Cargo.toml
+      - name: Compile Rust Core to WebAssembly (.wasm)
+        run: |
+          cargo build --manifest-path core/vexor-core/Cargo.toml --release --target wasm32-unknown-unknown
+          cp core/vexor-core/target/wasm32-unknown-unknown/release/vexor_core.wasm public/vexor_core.wasm
+          ls -lh public/vexor_core.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vexor-wasm
+          path: public/vexor_core.wasm
 
   web-build-and-test:
+    needs: [rust-and-wasm]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: vexor-wasm
+          path: public/
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
       - run: npm ci
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Verify WASM present in dist bundle
+        run: ls -lh dist/vexor_core.wasm
       - name: Setup Pages
         if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
@@ -50,7 +71,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    needs: [rust-core, web-build-and-test]
+    needs: [web-build-and-test]
     runs-on: ubuntu-latest
     steps:
       - name: Deploy to GitHub Pages

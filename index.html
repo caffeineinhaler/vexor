@@ -2,24 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <script src="./theme-init.js"></script>
-  <title>Vexor — Crowd Flow &amp; Safety OS</title>
-  <meta name="description" content="Vexor improves entry, exit, and emergency response at high-density event venues using real-time GPS geofencing, safe routing, and RFID/NFC access control." />
+  <title>Vexor — Venue Crowd Flow &amp; Native Android Safety OS</title>
+  <meta name="description" content="Zero-crush venue entry, exit, and emergency response platform built with TypeScript, React, Rust WebAssembly, and native Kotlin Jetpack Compose on Android." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./src/styles/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <div id="app"></div>
-  <div id="liveAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
-  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
-  <dialog id="appDialog" class="apple-dialog" closedby="any" aria-labelledby="dialog-title"></dialog>
-  <script type="module" src="./src/main.js"></script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'vexor-edge-v2.2.0';
-const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './theme-init.js'];
+const CACHE_NAME = 'vexor-edge-v3.0.0';
+const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './theme-init.js', './vexor_core.wasm'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -18,36 +18,19 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
-    event.respondWith(
-      fetch(req)
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const network = fetch(event.request)
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.status === 200 && res.type === 'basic') {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => undefined);
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.ok && url.pathname.includes('/assets/')) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => undefined);
-        }
-        return res;
-      });
+        .catch(() => cached);
+      return cached || network;
     })
   );
 });

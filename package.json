@@ -1,25 +1,31 @@
 {
   "name": "vexor",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Vexor — GPS & RFID high-density venue entry, exit, and emergency response platform",
+  "description": "Vexor — Zero-crush event venue intelligence powered by TypeScript + React + Rust WebAssembly and a 100% native Kotlin Jetpack Compose + Rust NDK Android app.",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
+    "typecheck": "tsc --noEmit",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "start": "serve dist -l tcp://0.0.0.0:${PORT:-3000} -s",
-    "test": "vitest run",
-    "sync:mobile": "rm -rf android/app/src/main/assets/www ios/Vexor/www && mkdir -p android/app/src/main/assets/www ios/Vexor/www && cp -r dist/* android/app/src/main/assets/www/ && cp -r dist/* ios/Vexor/www/"
+    "test": "vitest run"
   },
   "dependencies": {
     "jsqr": "^1.4.0",
-    "lucide": "^1.98.0",
+    "lucide-react": "^1.98.0",
     "qrcode": "^1.5.4",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
     "serve": "^14.2.4"
   },
   "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.14",
+    "@vitejs/plugin-react": "^6.0.1",
     "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
