@@ -1,13 +1,18 @@
 package com.safeflow.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -23,7 +28,8 @@ public class MainActivity extends Activity {
 
     private static final String PREFS_NAME = "SafeFlowPrefs";
     private static final String KEY_SERVER_URL = "server_url";
-    private static final String DEFAULT_URL = "https://safeflow-web-production.up.railway.app";
+    private static final String DEFAULT_URL = "https://safeflow-web.pages.dev";
+    private static final int PERMISSION_REQUEST_CODE = 1001;
 
     private WebView webView;
     private ProgressBar progressBar;
@@ -49,7 +55,7 @@ public class MainActivity extends Activity {
         progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progressBar.setId(View.generateViewId());
         progressBar.setMax(100);
-        progressBar.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#3B82F6")));
+        progressBar.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#0071E3")));
 
         RelativeLayout.LayoutParams pbParams = new RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
@@ -69,6 +75,7 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         configureWebView();
+        requestHardwarePermissions();
 
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         serverUrl = prefs.getString(KEY_SERVER_URL, null);
@@ -80,10 +87,31 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void requestHardwarePermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            String[] perms = new String[] {
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.CAMERA
+            };
+            boolean needsRequest = false;
+            for (String p : perms) {
+                if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) {
+                    needsRequest = true;
+                    break;
+                }
+            }
+            if (needsRequest) {
+                requestPermissions(perms, PERMISSION_REQUEST_CODE);
+            }
+        }
+    }
+
     private void configureWebView() {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setGeolocationEnabled(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setBuiltInZoomControls(false);
@@ -91,7 +119,7 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " SafeFlowApp/1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " SafeFlowApp/2.0");
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -102,6 +130,16 @@ public class MainActivity extends Activity {
                 } else {
                     progressBar.setVisibility(View.VISIBLE);
                 }
+            }
+
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                callback.invoke(origin, true, false);
+            }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                request.grant(request.getResources());
             }
         });
 
@@ -128,7 +166,7 @@ public class MainActivity extends Activity {
     private void showUrlSetupDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("SafeFlow Setup");
-        builder.setMessage("Enter the SafeFlow server URL:\n(e.g. https://your-app.railway.app)");
+        builder.setMessage("Enter your deployed SafeFlow URL:\n(e.g. https://safeflow-web.pages.dev)");
         builder.setCancelable(false);
 
         LinearLayout layout = new LinearLayout(this);
@@ -137,7 +175,7 @@ public class MainActivity extends Activity {
         layout.setPadding(padding, padding, padding, padding);
 
         EditText input = new EditText(this);
-        input.setHint("https://your-safeflow.railway.app");
+        input.setHint("https://your-project.pages.dev");
         input.setText(DEFAULT_URL);
         input.setSelectAllOnFocus(true);
         layout.addView(input);
@@ -158,7 +196,7 @@ public class MainActivity extends Activity {
             loadApp();
         });
 
-        builder.setNeutralButton("Change URL Later", (dialog, which) -> {
+        builder.setNeutralButton("Use Default URL", (dialog, which) -> {
             serverUrl = DEFAULT_URL;
             loadApp();
         });
@@ -174,11 +212,11 @@ public class MainActivity extends Activity {
 
     private void showErrorPage() {
         String html = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'>"
-                + "<style>body{background:#0D1117;color:#E2E8F0;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;padding:20px;box-sizing:border-box}"
-                + ".logo{font-size:48px;margin-bottom:16px}h1{color:#3B82F6;font-size:24px;margin:0 0 8px}p{color:#94A3B8;margin:0 0 24px;font-size:14px}"
-                + ".btn{background:#3B82F6;color:white;border:none;padding:12px 24px;border-radius:8px;font-size:16px;cursor:pointer;text-decoration:none}</style></head>"
+                + "<style>body{background:#000000;color:#F5F5F7;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;padding:20px;box-sizing:border-box}"
+                + ".logo{font-size:48px;margin-bottom:16px}h1{color:#0A84FF;font-size:24px;margin:0 0 8px}p{color:#A1A1A6;margin:0 0 24px;font-size:14px}"
+                + ".btn{background:#0071E3;color:white;border:none;padding:12px 24px;border-radius:999px;font-size:16px;cursor:pointer;text-decoration:none}</style></head>"
                 + "<body><div class='logo'>🛡️</div><h1>SafeFlow</h1>"
-                + "<p>Cannot connect to server.<br>Check your internet and server URL.</p>"
+                + "<p>Cannot connect to edge deployment.<br>Check your internet and deployment URL.</p>"
                 + "<button class='btn' onclick='window.location.href=\"" + serverUrl + "\"'>Retry</button></body></html>";
         webView.loadData(html, "text/html", "UTF-8");
     }

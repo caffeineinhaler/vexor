@@ -1,0 +1,18 @@
+{
+  "name": "SafeFlow — Venue Safety & Flow OS",
+  "short_name": "SafeFlow",
+  "description": "High-density venue entry, exit, GPS safe-routing, and RFID emergency response platform.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0071E3",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Cloudflare Pages deployment configuration (Free tier: unlimited static bandwidth & requests)
+name = "safeflow-web"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
