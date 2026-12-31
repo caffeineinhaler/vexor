@@ -13,6 +13,9 @@
 		A1000004 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000004 /* LocationService.swift */; };
 		A1000005 /* NfcService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000005 /* NfcService.swift */; };
 		A1000006 /* MeshRelayService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000006 /* MeshRelayService.swift */; };
+		A1000007 /* VexorCoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000008 /* VexorCoreBridge.swift */; };
+		A1000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B1000009 /* Assets.xcassets */; };
+		A1000009 /* www in Resources */ = {isa = PBXBuildFile; fileRef = B1000010 /* www */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +27,10 @@
 		B1000005 /* NfcService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NfcService.swift; sourceTree = "<group>"; };
 		B1000006 /* MeshRelayService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshRelayService.swift; sourceTree = "<group>"; };
 		B1000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B1000008 /* VexorCoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VexorCoreBridge.swift; sourceTree = "<group>"; };
+		B1000009 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B1000010 /* www */ = {isa = PBXFileReference; lastKnownFileType = folder; path = www; sourceTree = "<group>"; };
+		B1000011 /* Vexor-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Vexor-Bridging-Header.h"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -54,6 +61,10 @@
 				B1000004 /* LocationService.swift */,
 				B1000005 /* NfcService.swift */,
 				B1000006 /* MeshRelayService.swift */,
+				B1000008 /* VexorCoreBridge.swift */,
+				B1000011 /* Vexor-Bridging-Header.h */,
+				B1000009 /* Assets.xcassets */,
+				B1000010 /* www */,
 				B1000007 /* Info.plist */,
 			);
 			path = Vexor;
@@ -76,6 +87,7 @@
 			buildPhases = (
 				G1000001 /* Sources */,
 				C1000001 /* Frameworks */,
+				R1000001 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -114,6 +126,18 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		R1000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000008 /* Assets.xcassets in Resources */,
+				A1000009 /* www in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		G1000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -125,6 +149,7 @@
 				A1000004 /* LocationService.swift in Sources */,
 				A1000005 /* NfcService.swift in Sources */,
 				A1000006 /* MeshRelayService.swift in Sources */,
+				A1000007 /* VexorCoreBridge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -157,26 +182,54 @@
 		H1000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/../core/vexor-core/include",
+				);
 				INFOPLIST_FILE = Vexor/Info.plist;
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Vexor/Libs",
+				);
 				MARKETING_VERSION = 2.1.0;
 				CURRENT_PROJECT_VERSION = 2;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lvexor_core",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.vexor.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Vexor/Vexor-Bridging-Header.h";
 			};
 			name = Debug;
 		};
 		H1000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/../core/vexor-core/include",
+				);
 				INFOPLIST_FILE = Vexor/Info.plist;
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Vexor/Libs",
+				);
 				MARKETING_VERSION = 2.1.0;
 				CURRENT_PROJECT_VERSION = 2;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lvexor_core",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.vexor.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Vexor/Vexor-Bridging-Header.h";
 			};
 			name = Release;
 		};

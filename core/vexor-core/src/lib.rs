@@ -147,6 +147,58 @@ pub extern "C" fn vexor_crush_eta_minutes(
     crowd_crush_eta_minutes(density_pct, threshold_pct, capacity, inflow_per_min, outflow_per_min)
 }
 
+// ---- Zero-Dependency Android JNI Exports (com.vexor.app.VexorNativeCore) ----
+
+#[no_mangle]
+pub extern "C" fn Java_com_vexor_app_VexorNativeCore_nativeSelectPowerMode(
+    _env: *mut core::ffi::c_void,
+    _cls: *mut core::ffi::c_void,
+    battery_pct: i32,
+    is_charging: u8,
+    zone_density_pct: i32,
+    sos_active: u8,
+    manual_mode: i32,
+) -> i32 {
+    vexor_select_power_mode(
+        battery_pct,
+        is_charging as i32,
+        zone_density_pct,
+        sos_active as i32,
+        manual_mode,
+    )
+}
+
+#[no_mangle]
+pub extern "C" fn Java_com_vexor_app_VexorNativeCore_nativeHaversineMeters(
+    _env: *mut core::ffi::c_void,
+    _cls: *mut core::ffi::c_void,
+    lat1: f64,
+    lng1: f64,
+    lat2: f64,
+    lng2: f64,
+) -> f64 {
+    vexor_haversine_meters(lat1, lng1, lat2, lng2)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_com_vexor_app_VexorNativeCore_nativeCrushEtaMinutes(
+    _env: *mut core::ffi::c_void,
+    _cls: *mut core::ffi::c_void,
+    density_pct: i32,
+    threshold_pct: i32,
+    capacity: i32,
+    inflow_per_min: i32,
+    outflow_per_min: i32,
+) -> i32 {
+    vexor_crush_eta_minutes(
+        density_pct,
+        threshold_pct,
+        capacity,
+        inflow_per_min,
+        outflow_per_min,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

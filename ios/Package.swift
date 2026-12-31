@@ -16,7 +16,15 @@ let package = Package(
         .target(
             name: "VexorServices",
             path: "Vexor",
-            exclude: ["Info.plist", "VexorApp.swift", "ContentView.swift", "Assets.xcassets"]
+            exclude: [
+                "Info.plist",
+                "VexorApp.swift",
+                "ContentView.swift",
+                "Assets.xcassets",
+                "Vexor-Bridging-Header.h",
+                "VexorCoreBridge.swift",
+                "www"
+            ]
         )
     ]
 )

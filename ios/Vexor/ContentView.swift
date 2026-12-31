@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct ContentView: View {
-    @AppStorage("vexor_server_url") private var serverUrl: String = "https://vexor-web.pages.dev"
+    private static let bundledOfflineUrl = "vexor://localhost/index.html"
+    @AppStorage("vexor_server_url") private var serverUrl: String = ContentView.bundledOfflineUrl
     @StateObject private var locationService = LocationService()
     @StateObject private var nfcService = NfcService()
     @StateObject private var meshService = MeshRelayService()
@@ -27,7 +28,7 @@ struct ContentView: View {
                     .frame(width: 8, height: 8)
                 Text("Vexor · \(locationService.powerMode.uppercased()) RF · Mesh \(meshService.connectedPeers.count)")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(.white.opacity(0.92))
                 Spacer()
                 Button("NFC") {
                     nfcService.beginScan()
@@ -53,14 +54,17 @@ struct ContentView: View {
         .sheet(isPresented: $showSetupSheet) {
             NavigationStack {
                 Form {
-                    Section("Deployment URL") {
+                    Section("Endpoint Source") {
                         TextField("https://vexor-web.pages.dev", text: $draftUrl)
                             .keyboardType(.URL)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
+                        Button("Use Built-in Offline App (Zero-Cell Safe)") {
+                            draftUrl = ContentView.bundledOfflineUrl
+                        }
                     }
                 }
-                .navigationTitle("Vexor Edge Endpoint")
+                .navigationTitle("Vexor Endpoint")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { showSetupSheet = false }
@@ -69,7 +73,9 @@ struct ContentView: View {
                         Button("Save") {
                             let trimmed = draftUrl.trimmingCharacters(in: .whitespacesAndNewlines)
                             if !trimmed.isEmpty {
-                                serverUrl = trimmed.hasPrefix("http") ? trimmed : "https://\(trimmed)"
+                                serverUrl = (trimmed.hasPrefix("http") || trimmed.hasPrefix("vexor://"))
+                                    ? trimmed
+                                    : "https://\(trimmed)"
                             }
                             showSetupSheet = false
                         }

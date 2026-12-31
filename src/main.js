@@ -619,6 +619,19 @@ window.addEventListener('unhandledrejection', (event) => {
   console.error('[Vexor] Unhandled rejection:', event.reason);
 });
 
+// Bi-directional native bridge hooks called by Android / iOS native Location & CoreNFC services
+window.__vexorNativeGps = (lat, lng, accuracy = 5) => {
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    store.updateGpsFromRealFix({ lat, lng, accuracy });
+  }
+};
+
+window.__vexorNativeNfc = (tag) => {
+  if (tag) {
+    store.processGateScan(String(tag));
+  }
+};
+
 store.subscribe((_, event) => {
   renderApp();
   if (event?.type === 'toast') {

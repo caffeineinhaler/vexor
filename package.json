@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "start": "serve dist -l tcp://0.0.0.0:${PORT:-3000} -s",
-    "test": "vitest run"
+    "test": "vitest run",
+    "sync:mobile": "rm -rf android/app/src/main/assets/www ios/Vexor/www && mkdir -p android/app/src/main/assets/www ios/Vexor/www && cp -r dist/* android/app/src/main/assets/www/ && cp -r dist/* ios/Vexor/www/"
   },
   "dependencies": {
     "jsqr": "^1.4.0",

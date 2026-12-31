@@ -22,3 +22,6 @@ ios/DerivedData/
 android/.gradle/
 android/build/
 android/app/build/
+android/app/src/main/jniLibs/
+ios/Vexor/Libs/
+ios/build/

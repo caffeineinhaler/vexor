@@ -7,6 +7,7 @@ public final class LocationService: NSObject, ObservableObject, CLLocationManage
 
     @Published public private(set) var powerMode: String = "low"
     @Published public private(set) var lastLocation: CLLocation?
+    public var onLocationUpdate: ((Double, Double, Double) -> Void)?
 
     public override init() {
         super.init()
@@ -25,7 +26,6 @@ public final class LocationService: NSObject, ObservableObject, CLLocationManage
     public func configurePowerMode(_ mode: String) {
         powerMode = mode
         if mode == "high" {
-            // High-Frequency Tactical Mode: 1Hz multi-band GNSS + 1m filter
             manager.desiredAccuracy = kCLLocationAccuracyBestForNavigation
             manager.distanceFilter = 1
             manager.pausesLocationUpdatesAutomatically = false
@@ -36,7 +36,6 @@ public final class LocationService: NSObject, ObservableObject, CLLocationManage
             manager.pausesLocationUpdatesAutomatically = true
             manager.startUpdatingLocation()
         } else {
-            // Low-Frequency Eco Mode: 100m accuracy + battery-friendly updates
             manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
             manager.distanceFilter = 25
             manager.pausesLocationUpdatesAutomatically = true
@@ -45,6 +44,8 @@ public final class LocationService: NSObject, ObservableObject, CLLocationManage
     }
 
     public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        lastLocation = locations.last
+        guard let loc = locations.last else { return }
+        lastLocation = loc
+        onLocationUpdate?(loc.coordinate.latitude, loc.coordinate.longitude, max(1.0, loc.horizontalAccuracy))
     }
 }
