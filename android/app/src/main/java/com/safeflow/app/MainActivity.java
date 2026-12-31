@@ -1,0 +1,212 @@
+package com.safeflow.app;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
+
+public class MainActivity extends Activity {
+
+    private static final String PREFS_NAME = "SafeFlowPrefs";
+    private static final String KEY_SERVER_URL = "server_url";
+    private static final String DEFAULT_URL = "https://safeflow-web-production.up.railway.app";
+
+    private WebView webView;
+    private ProgressBar progressBar;
+    private String serverUrl;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        getWindow().setFlags(
+                WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                WindowManager.LayoutParams.FLAG_FULLSCREEN
+        );
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        );
+
+        RelativeLayout root = new RelativeLayout(this);
+        root.setBackgroundColor(Color.parseColor("#0D1117"));
+
+        progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progressBar.setId(View.generateViewId());
+        progressBar.setMax(100);
+        progressBar.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#3B82F6")));
+
+        RelativeLayout.LayoutParams pbParams = new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT,
+                6
+        );
+        pbParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+        root.addView(progressBar, pbParams);
+
+        webView = new WebView(this);
+        webView.setId(View.generateViewId());
+        RelativeLayout.LayoutParams wvParams = new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT,
+                RelativeLayout.LayoutParams.MATCH_PARENT
+        );
+        wvParams.addRule(RelativeLayout.BELOW, progressBar.getId());
+        root.addView(webView, wvParams);
+
+        setContentView(root);
+        configureWebView();
+
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        serverUrl = prefs.getString(KEY_SERVER_URL, null);
+
+        if (serverUrl == null) {
+            showUrlSetupDialog();
+        } else {
+            loadApp();
+        }
+    }
+
+    private void configureWebView() {
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setUserAgentString(settings.getUserAgentString() + " SafeFlowApp/1.0");
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int progress) {
+                progressBar.setProgress(progress);
+                if (progress == 100) {
+                    progressBar.setVisibility(View.GONE);
+                } else {
+                    progressBar.setVisibility(View.VISIBLE);
+                }
+            }
+        });
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                if (url.startsWith("http") || url.startsWith("https")) {
+                    view.loadUrl(url);
+                    return true;
+                }
+                return false;
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    showErrorPage();
+                }
+            }
+        });
+    }
+
+    private void showUrlSetupDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("SafeFlow Setup");
+        builder.setMessage("Enter the SafeFlow server URL:\n(e.g. https://your-app.railway.app)");
+        builder.setCancelable(false);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int padding = (int) (16 * getResources().getDisplayMetrics().density);
+        layout.setPadding(padding, padding, padding, padding);
+
+        EditText input = new EditText(this);
+        input.setHint("https://your-safeflow.railway.app");
+        input.setText(DEFAULT_URL);
+        input.setSelectAllOnFocus(true);
+        layout.addView(input);
+        builder.setView(layout);
+
+        builder.setPositiveButton("Connect", (dialog, which) -> {
+            String url = input.getText().toString().trim();
+            if (!url.startsWith("http")) {
+                url = "https://" + url;
+            }
+            if (url.endsWith("/")) {
+                url = url.substring(0, url.length() - 1);
+            }
+            serverUrl = url;
+            SharedPreferences.Editor editor = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit();
+            editor.putString(KEY_SERVER_URL, serverUrl);
+            editor.apply();
+            loadApp();
+        });
+
+        builder.setNeutralButton("Change URL Later", (dialog, which) -> {
+            serverUrl = DEFAULT_URL;
+            loadApp();
+        });
+
+        builder.show();
+    }
+
+    private void loadApp() {
+        if (serverUrl != null && !serverUrl.isEmpty()) {
+            webView.loadUrl(serverUrl);
+        }
+    }
+
+    private void showErrorPage() {
+        String html = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'>"
+                + "<style>body{background:#0D1117;color:#E2E8F0;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;padding:20px;box-sizing:border-box}"
+                + ".logo{font-size:48px;margin-bottom:16px}h1{color:#3B82F6;font-size:24px;margin:0 0 8px}p{color:#94A3B8;margin:0 0 24px;font-size:14px}"
+                + ".btn{background:#3B82F6;color:white;border:none;padding:12px 24px;border-radius:8px;font-size:16px;cursor:pointer;text-decoration:none}</style></head>"
+                + "<body><div class='logo'>🛡️</div><h1>SafeFlow</h1>"
+                + "<p>Cannot connect to server.<br>Check your internet and server URL.</p>"
+                + "<button class='btn' onclick='window.location.href=\"" + serverUrl + "\"'>Retry</button></body></html>";
+        webView.loadData(html, "text/html", "UTF-8");
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        webView.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        webView.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        webView.destroy();
+    }
+}

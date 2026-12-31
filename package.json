@@ -1,0 +1,13 @@
+{
+  "name": "safe-flow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SafeFlow venue safety operations interface",
+  "scripts": {
+    "start": "serve .",
+    "dev": "serve ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}
