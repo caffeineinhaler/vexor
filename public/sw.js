@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vexor-edge-v2.1.0';
+const CACHE_NAME = 'vexor-edge-v2.2.0';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './theme-init.js'];
 
 self.addEventListener('install', (event) => {

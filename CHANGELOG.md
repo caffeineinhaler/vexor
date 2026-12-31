@@ -2,6 +2,14 @@
 
 All notable changes to **Vexor** follow [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] - 2026-12-31
+
+### Added & Verified
+- **Offline Native Mobile Web Bundles (`android/app/src/main/assets/www/`, `ios/Vexor/www/`)**: Bundled compiled Vexor web engine directly inside both native Android APK (`https://app.vexor.local/` via `WebViewClient.shouldInterceptRequest`) and native iOS `.app`/`.ipa` (`vexor://localhost/` via `WKURLSchemeHandler`) for 100% zero-cell venue startup, with live toggle to remote Cloudflare/GitHub Pages endpoints.
+- **Rust NDK & Core FFI Integration**: Compiled `core/vexor-core` JNI shared libraries (`arm64-v8a`, `armeabi-v7a`, `x86_64`) into Android APKs (`VexorNativeCore.java`) and static ARM64 binary (`libvexor_core.a`) into iOS (`VexorCoreBridge.swift`), verified in GitHub Actions CI.
+- **Native Hardware Bridge Upgrades**: Added Android `NfcAdapter.enableReaderMode`, runtime `LocationManager` coordinate injection (`__vexorNativeGps`), multi-density Android launcher icons (`mdpi`–`xxxhdpi`), iOS `AppIcon-1024`, shared Xcode scheme (`Vexor.xcscheme`), and `Combine` bindings across `LocationService`, `NfcService`, and `MeshRelayService`.
+- **Automated APK & IPA CI/CD (`.github/workflows/build-mobile.yml`)**: Compiles Rust native binaries and packages `Vexor-android-debug.apk`, `Vexor-android-release-unsigned.apk`, and unsigned `Vexor-ios-unsigned.ipa` with automated GitHub Release attachment on tags.
+
 ## [2.1.0] - 2026-12-31
 
 ### Added

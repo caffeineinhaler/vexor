@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private static final String LOCAL_HOST = "app.vexor.local";
     private static final String DEFAULT_URL = "https://" + LOCAL_HOST + "/index.html";
     private static final String CLOUD_URL = "https://vexor-web.pages.dev";
-    private static final String APP_VERSION = "2.1.0";
+    private static final String APP_VERSION = "2.2.0";
     private static final int PERMISSION_REQUEST_CODE = 1001;
 
     private WebView webView;

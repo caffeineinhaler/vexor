@@ -6,7 +6,7 @@
 
 ### High-Density Venue Entry, Exit & Emergency Response OS (GPS + RFID + Mesh)
 
-[![Version](https://img.shields.io/badge/Version-2.1.0-00F5D4.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-2.2.0-00F5D4.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust Core](https://img.shields.io/badge/Core-Rust%20Zero--GC-DEA584.svg)](core/vexor-core/)
 [![Tests: Vitest + Cargo](https://img.shields.io/badge/Tests-26%20Passing-30D158.svg)](tests/)
@@ -19,7 +19,7 @@
 
 ## Optimal Architecture & Language Choice (Battery + RF + Resilience)
 
-Running continuous GPS + Bluetooth + RFID scanning at massive events will drain attendee batteries quickly in pure interpreted JS. **Vexor v2.1.0** combines a **Rust native core** (`core/vexor-core`) with **Native Android (Java/Kotlin)**, **Native iOS (Swift/SwiftUI)**, and an **Edge-cached PWA shell**:
+Running continuous GPS + Bluetooth + RFID scanning at massive events will drain attendee batteries quickly in pure interpreted JS. **Vexor v2.2.0** combines a **Rust native core** (`core/vexor-core`) with **Native Android (Java/Kotlin)**, **Native iOS (Swift/SwiftUI)**, and an **Edge-cached PWA shell**:
 
 | Layer | Language / Technology | Why It Wins |
 | :--- | :--- | :--- |
@@ -80,7 +80,7 @@ npm run build
 npx wrangler pages deploy dist --project-name=vexor-web
 ```
 
-- **Android Project:** Open [`android/`](android/) in Android Studio (applicationId `com.vexor.app`, `versionName "2.1.0"`).
+- **Android Project:** Open [`android/`](android/) in Android Studio (applicationId `com.vexor.app`, `versionName "2.2.0"`).
 - **iOS Project:** Open [`ios/Vexor.xcodeproj`](ios/Vexor.xcodeproj) in Xcode on macOS (bundle ID `com.vexor.app`, iOS 16+, Swift 5.9).
 
 ---

@@ -1,6 +1,6 @@
 {
   "name": "vexor",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "description": "Vexor — GPS & RFID high-density venue entry, exit, and emergency response platform",

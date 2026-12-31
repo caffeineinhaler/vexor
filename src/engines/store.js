@@ -5,12 +5,12 @@ import { notifyNativePowerMode, selectRadioProfile, syncScreenWakeLock, triggerE
 import { computeDeadReckoningDelta, MeshRelayBus } from './mesh.js';
 
 /**
- * Crash-proof reactive store for Vexor v2.1.0.
+ * Crash-proof reactive store for Vexor v2.2.0.
  * Guards against corrupted localStorage, missing sensors, and runtime exceptions.
  */
 
 const STORAGE_KEY = 'vexor-state-v2_1';
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.2.0';
 
 export function nowTime() {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
