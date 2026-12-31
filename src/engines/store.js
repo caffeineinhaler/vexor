@@ -3,11 +3,11 @@ import { computeSafeRoute } from './routing.js';
 import { evaluateWristbandScan, normalizeTagId } from './rfid.js';
 
 /**
- * Crash-proof reactive store for SafeFlow.
+ * Crash-proof reactive store for Vexor.
  * Guards against corrupted localStorage, missing sensors, and runtime exceptions.
  */
 
-const STORAGE_KEY = 'safeflow-state-v3';
+const STORAGE_KEY = 'vexor-state-v1';
 
 export function nowTime() {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -52,7 +52,7 @@ export function createInitialState() {
     },
     user: {
       name: 'Aarav Shah',
-      rfid: 'SF-2026-041',
+      rfid: 'VX-2026-041',
       nfcUid: '04:A3:9B:22:7F:10:80',
       tier: 'All-Access',
       seat: 'Block B · Row 14',
@@ -73,9 +73,9 @@ export function createInitialState() {
     selectedZoneId: null,
     offlineScanQueue: [],
     recentScans: [
-      { time: '14:45', tag: 'SF-2026-041', name: 'Aarav Shah', gate: 'Gate A', direction: 'entry', outcome: 'APPROVED', message: 'Entry verified' },
-      { time: '14:43', tag: 'SF-2026-083', name: 'Rohan Verma', gate: 'Gate B', direction: 'entry', outcome: 'APPROVED', message: 'Entry verified (Watch)' },
-      { time: '14:40', tag: 'SF-2026-176', name: 'Ishaan Gupta', gate: 'West Exit', direction: 'exit', outcome: 'APPROVED', message: 'Exit recorded' }
+      { time: '14:45', tag: 'VX-2026-041', name: 'Aarav Shah', gate: 'Gate A', direction: 'entry', outcome: 'APPROVED', message: 'Entry verified' },
+      { time: '14:43', tag: 'VX-2026-083', name: 'Rohan Verma', gate: 'Gate B', direction: 'entry', outcome: 'APPROVED', message: 'Entry verified (Watch)' },
+      { time: '14:40', tag: 'VX-2026-176', name: 'Ishaan Gupta', gate: 'West Exit', direction: 'exit', outcome: 'APPROVED', message: 'Exit recorded' }
     ],
     zones: [
       { id: 'Z-STAGE', name: 'Main Stage', density: 84, capacity: 12000, areaSqm: 2600, inflowPerMin: 165, outflowPerMin: 110, gate: 'Gate B', staff: 18, response: '2 min', x: 20, y: 27, radiusMeters: 78 },
@@ -94,13 +94,13 @@ export function createInitialState() {
       { id: 'G-VIP', name: 'VIP Skydeck Portal', kind: 'Restricted', state: 'Open', requiredTier: 'VIP', queueMin: 1, scansPerMin: 24, x: 13, y: 58 }
     ],
     attendees: [
-      { rfid: 'SF-2026-041', nfcUid: '04:A3:9B:22:7F:10:80', name: 'Aarav Shah', tier: 'All-Access', zone: 'North Concourse', status: 'Inside', risk: 'Normal', contact: 'Verified', ice: '+91 98200 11223', x: 48, y: 22 },
-      { rfid: 'SF-2026-014', nfcUid: '04:B7:11:44:9A:2C:11', name: 'Kavya Reddy', tier: 'GA', zone: 'Gate A', status: 'Inside', risk: 'Normal', contact: 'Verified', ice: '+91 98200 22334', x: 47, y: 12 },
-      { rfid: 'SF-2026-083', nfcUid: '04:C9:33:80:1E:4D:02', name: 'Rohan Verma', tier: 'GA', zone: 'Main Stage', status: 'Inside', risk: 'Watch', contact: 'Verified', ice: '+91 98200 33445', x: 22, y: 27 },
-      { rfid: 'SF-2026-109', nfcUid: '04:D1:55:21:6B:9F:33', name: 'Sneha Joshi', tier: 'VIP', zone: 'Food Court', status: 'Inside', risk: 'Medical note (Asthma)', contact: 'Verified', ice: '+91 98200 44556', x: 74, y: 29 },
-      { rfid: 'SF-2026-176', nfcUid: '04:E4:77:09:3C:12:44', name: 'Ishaan Gupta', tier: 'GA', zone: 'Outside', status: 'Exited', risk: 'Normal', contact: 'Verified', ice: '+91 98200 55667', x: 18, y: 90 },
-      { rfid: 'SF-2026-205', nfcUid: '04:F8:99:12:4D:8E:55', name: 'Ananya Iyer', tier: 'VIP', zone: 'VIP Skydeck', status: 'Inside', risk: 'Accessibility support', contact: 'Verified', ice: '+91 98200 66778', x: 28, y: 54 },
-      { rfid: 'SF-2026-999', nfcUid: '04:FF:00:11:22:33:44', name: 'Test Revoked Band', tier: 'GA', zone: 'Unknown', status: 'Revoked', risk: 'Lost / Revoked', contact: 'Blocked', ice: 'N/A', x: 50, y: 50 }
+      { rfid: 'VX-2026-041', nfcUid: '04:A3:9B:22:7F:10:80', name: 'Aarav Shah', tier: 'All-Access', zone: 'North Concourse', status: 'Inside', risk: 'Normal', contact: 'Verified', ice: '+91 98200 11223', x: 48, y: 22 },
+      { rfid: 'VX-2026-014', nfcUid: '04:B7:11:44:9A:2C:11', name: 'Kavya Reddy', tier: 'GA', zone: 'Gate A', status: 'Inside', risk: 'Normal', contact: 'Verified', ice: '+91 98200 22334', x: 47, y: 12 },
+      { rfid: 'VX-2026-083', nfcUid: '04:C9:33:80:1E:4D:02', name: 'Rohan Verma', tier: 'GA', zone: 'Main Stage', status: 'Inside', risk: 'Watch', contact: 'Verified', ice: '+91 98200 33445', x: 22, y: 27 },
+      { rfid: 'VX-2026-109', nfcUid: '04:D1:55:21:6B:9F:33', name: 'Sneha Joshi', tier: 'VIP', zone: 'Food Court', status: 'Inside', risk: 'Medical note (Asthma)', contact: 'Verified', ice: '+91 98200 44556', x: 74, y: 29 },
+      { rfid: 'VX-2026-176', nfcUid: '04:E4:77:09:3C:12:44', name: 'Ishaan Gupta', tier: 'GA', zone: 'Outside', status: 'Exited', risk: 'Normal', contact: 'Verified', ice: '+91 98200 55667', x: 18, y: 90 },
+      { rfid: 'VX-2026-205', nfcUid: '04:F8:99:12:4D:8E:55', name: 'Ananya Iyer', tier: 'VIP', zone: 'VIP Skydeck', status: 'Inside', risk: 'Accessibility support', contact: 'Verified', ice: '+91 98200 66778', x: 28, y: 54 },
+      { rfid: 'VX-2026-999', nfcUid: '04:FF:00:11:22:33:44', name: 'Test Revoked Band', tier: 'GA', zone: 'Unknown', status: 'Revoked', risk: 'Lost / Revoked', contact: 'Blocked', ice: 'N/A', x: 50, y: 50 }
     ],
     staff: [
       { id: 'S-101', name: 'Priya Sharma', role: 'Zone Lead', zone: 'Main Stage', status: 'Active', last: '14:44', load: 'High', x: 24, y: 28 },
@@ -117,9 +117,9 @@ export function createInitialState() {
     ],
     incidents: [
       { id: 'INC-2207', type: 'Crowd Risk', severity: 'high', zone: 'Main Stage', location: 'Front-left barricade', reporter: 'Staff: Priya Sharma', status: 'Triage', owner: 'Ravi Kumar', sla: '9 min', created: '14:38', description: 'Density spike before headline act. Left barrier line requires steward reinforcement.', affected: '40–60 guests', actions: ['Dispatch two field stewards', 'Divert via East relief lane'], x: 12, y: 18 },
-      { id: 'INC-2206', type: 'Medical', severity: 'critical', zone: 'Food Court', location: 'Vendor lane 3', reporter: 'RFID: SF-2026-109', status: 'Responding', owner: 'Dr. Kabir Rao', sla: '3 min', created: '14:35', description: 'Guest dehydration / asthma flare near vendor lane 3. GPS ping confirmed.', affected: '1 person', actions: ['Paramedic Team 2 en route', 'Water station notified'], x: 85, y: 19 },
+      { id: 'INC-2206', type: 'Medical', severity: 'critical', zone: 'Food Court', location: 'Vendor lane 3', reporter: 'RFID: VX-2026-109', status: 'Responding', owner: 'Dr. Kabir Rao', sla: '3 min', created: '14:35', description: 'Guest dehydration / asthma flare near vendor lane 3. GPS ping confirmed.', affected: '1 person', actions: ['Paramedic Team 2 en route', 'Water station notified'], x: 85, y: 19 },
       { id: 'INC-2205', type: 'Infrastructure', severity: 'medium', zone: 'West Egress', location: 'Exit W2 beacon', reporter: 'Staff: Deepa Nair', status: 'Assigned', owner: 'Facilities & Egress', sla: '18 min', created: '14:18', description: 'Wayfinding beacon power flicker reported at W2 turnstile.', affected: 'Corridor lighting', actions: ['Backup battery check'], x: 11, y: 78 },
-      { id: 'INC-2204', type: 'Lost Property', severity: 'low', zone: 'North Concourse', location: 'Gate A RFID lane 2', reporter: 'RFID: SF-2026-014', status: 'Closed', owner: 'Arjun Mehta', sla: 'Closed', created: '13:52', description: 'Recovered smartphone matched via wristband ID at Gate A desk.', affected: '1 person', actions: ['Owner verified via RFID'], x: 49, y: 14 }
+      { id: 'INC-2204', type: 'Lost Property', severity: 'low', zone: 'North Concourse', location: 'Gate A RFID lane 2', reporter: 'RFID: VX-2026-014', status: 'Closed', owner: 'Arjun Mehta', sla: 'Closed', created: '13:52', description: 'Recovered smartphone matched via wristband ID at Gate A desk.', affected: '1 person', actions: ['Owner verified via RFID'], x: 49, y: 14 }
     ],
     myReports: [
       { id: 'RPT-7103', type: 'Medical', status: 'Responding', time: '14:35', summary: 'Assistance requested near Food Court' },
@@ -142,7 +142,7 @@ export function createInitialState() {
       { time: '14:45', actor: 'Command', type: 'Alert', action: 'Sent density advisory ALT-1048 for Main Stage' },
       { time: '14:43', actor: 'Ravi Kumar', type: 'Incident', action: 'Triaged INC-2207 at Main Stage barricade' },
       { time: '14:40', actor: 'GPS Engine', type: 'Automation', action: 'Main Stage inflow +55/min detected via RFID gates' },
-      { time: '14:35', actor: 'RFID SF-2026-109', type: 'SOS/Report', action: 'Medical report logged with GPS coordinates' }
+      { time: '14:35', actor: 'RFID VX-2026-109', type: 'SOS/Report', action: 'Medical report logged with GPS coordinates' }
     ],
     settings: {
       capacityThreshold: 85,
@@ -156,7 +156,7 @@ export function createInitialState() {
   };
 }
 
-export class SafeFlowStore {
+export class VexorStore {
   constructor({ persist = true } = {}) {
     this.persist = persist;
     this.listeners = new Set();
@@ -205,7 +205,7 @@ export class SafeFlowStore {
       try {
         fn(this.state, event);
       } catch (err) {
-        console.error('[SafeFlowStore] subscriber error:', err);
+        console.error('[VexorStore] subscriber error:', err);
       }
     }
   }
@@ -302,7 +302,7 @@ export class SafeFlowStore {
 
   calibrateVenueAnchor({ name, lat, lng, widthMeters, heightMeters }) {
     this.state.venueAnchor = {
-      name: String(name || this.state.venueAnchor.name).trim() || 'SafeFlow Venue',
+      name: String(name || this.state.venueAnchor.name).trim() || 'Vexor Venue',
       lat: Number.isFinite(Number(lat)) ? Number(lat) : this.state.venueAnchor.lat,
       lng: Number.isFinite(Number(lng)) ? Number(lng) : this.state.venueAnchor.lng,
       widthMeters: Math.max(100, Math.min(5000, Number(widthMeters) || 520)),
@@ -403,7 +403,7 @@ export class SafeFlowStore {
     const cleanName = String(name || '').trim();
     if (!cleanName) return null;
     const num = 300 + this.state.attendees.length;
-    const rfid = `SF-2026-${num}`;
+    const rfid = `VX-2026-${num}`;
     const nfcUid = `04:${((num >> 4) & 0xff).toString(16).padStart(2, '0').toUpperCase()}:${(num & 0xff).toString(16).padStart(2, '0').toUpperCase()}:8A:4C:19:01`;
     const record = {
       rfid,
@@ -687,7 +687,7 @@ export class SafeFlowStore {
         audience: 'Main Stage & Gate B',
         zone: 'Main Stage',
         time: nowTime(),
-        message: 'Gate B inbound paused. SafeFlow Dijkstra routes redirected to North Concourse & East Relief Exit.',
+        message: 'Gate B inbound paused. Vexor Dijkstra routes redirected to North Concourse & East Relief Exit.',
         ack: 42,
         read: false,
         channel: 'App, SMS, PA'
@@ -717,7 +717,7 @@ export class SafeFlowStore {
         audience: 'All attendees & staff',
         zone: 'All zones',
         time: nowTime(),
-        message: 'Proceed calmly along your green SafeFlow GPS exit path. All emergency gates are wide open.',
+        message: 'Proceed calmly along your green Vexor GPS exit path. All emergency gates are wide open.',
         ack: 68,
         read: false,
         channel: 'App, SMS, PA, Signage'

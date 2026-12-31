@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SafeFlow"
+rootProject.name = "Vexor"
 include ':app'

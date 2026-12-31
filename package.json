@@ -1,9 +1,9 @@
 {
-  "name": "safe-flow",
+  "name": "vexor",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "SafeFlow — GPS & RFID high-density venue entry, exit, and emergency response platform",
+  "description": "Vexor — GPS & RFID high-density venue entry, exit, and emergency response platform",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",

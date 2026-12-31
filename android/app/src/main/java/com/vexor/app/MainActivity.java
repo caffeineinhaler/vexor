@@ -1,4 +1,4 @@
-package com.safeflow.app;
+package com.vexor.app;
 
 import android.Manifest;
 import android.app.Activity;
@@ -26,9 +26,9 @@ import android.widget.RelativeLayout;
 
 public class MainActivity extends Activity {
 
-    private static final String PREFS_NAME = "SafeFlowPrefs";
+    private static final String PREFS_NAME = "VexorPrefs";
     private static final String KEY_SERVER_URL = "server_url";
-    private static final String DEFAULT_URL = "https://safeflow-web.pages.dev";
+    private static final String DEFAULT_URL = "https://vexor-web.pages.dev";
     private static final int PERMISSION_REQUEST_CODE = 1001;
 
     private WebView webView;
@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
         );
 
         RelativeLayout root = new RelativeLayout(this);
-        root.setBackgroundColor(Color.parseColor("#0D1117"));
+        root.setBackgroundColor(Color.parseColor("#09090F"));
 
         progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progressBar.setId(View.generateViewId());
@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " SafeFlowApp/2.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " VexorApp/2.0");
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -165,8 +165,8 @@ public class MainActivity extends Activity {
 
     private void showUrlSetupDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("SafeFlow Setup");
-        builder.setMessage("Enter your deployed SafeFlow URL:\n(e.g. https://safeflow-web.pages.dev)");
+        builder.setTitle("Vexor Setup");
+        builder.setMessage("Enter your deployed Vexor URL:\n(e.g. https://vexor-web.pages.dev)");
         builder.setCancelable(false);
 
         LinearLayout layout = new LinearLayout(this);
@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         layout.setPadding(padding, padding, padding, padding);
 
         EditText input = new EditText(this);
-        input.setHint("https://your-project.pages.dev");
+        input.setHint("https://vexor-web.pages.dev");
         input.setText(DEFAULT_URL);
         input.setSelectAllOnFocus(true);
         layout.addView(input);
@@ -212,10 +212,14 @@ public class MainActivity extends Activity {
 
     private void showErrorPage() {
         String html = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'>"
-                + "<style>body{background:#000000;color:#F5F5F7;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;padding:20px;box-sizing:border-box}"
-                + ".logo{font-size:48px;margin-bottom:16px}h1{color:#0A84FF;font-size:24px;margin:0 0 8px}p{color:#A1A1A6;margin:0 0 24px;font-size:14px}"
-                + ".btn{background:#0071E3;color:white;border:none;padding:12px 24px;border-radius:999px;font-size:16px;cursor:pointer;text-decoration:none}</style></head>"
-                + "<body><div class='logo'>🛡️</div><h1>SafeFlow</h1>"
+                + "<style>body{background:#09090F;color:#F5F5F7;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;padding:20px;box-sizing:border-box}"
+                + ".logo{width:76px;height:76px;margin-bottom:16px}h1{color:#FFFFFF;font-size:26px;letter-spacing:-0.02em;margin:0 0 8px}p{color:#A1A1A6;margin:0 0 24px;font-size:14px}"
+                + ".btn{background:linear-gradient(135deg,#0071E3,#8B5CF6);color:white;border:none;padding:12px 28px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none}</style></head>"
+                + "<body><svg class='logo' viewBox='0 0 128 128'><rect width='128' height='128' rx='30' fill='#111827'/>"
+                + "<path d='M26 34 L64 98 L102 34 L86 34 L64 72 L42 34 Z' fill='#0071E3'/>"
+                + "<path d='M35 34 L64 83 L93 34 L84 34 L64 68 L44 34 Z' fill='#00F5D4'/>"
+                + "<circle cx='64' cy='36' r='6' fill='#8B5CF6'/></svg>"
+                + "<h1>Vexor</h1>"
                 + "<p>Cannot connect to edge deployment.<br>Check your internet and deployment URL.</p>"
                 + "<button class='btn' onclick='window.location.href=\"" + serverUrl + "\"'>Retry</button></body></html>";
         webView.loadData(html, "text/html", "UTF-8");

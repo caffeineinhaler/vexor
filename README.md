@@ -1,6 +1,8 @@
 <div align="center">
 
-# SafeFlow
+<img src="public/icon.svg" width="96" height="96" alt="Vexor Logo" />
+
+# Vexor
 
 ### High-Density Venue Entry, Exit & Emergency Response OS (GPS + RFID)
 
@@ -23,13 +25,13 @@ High-density live events (stadium concerts, music festivals, sporting arenas, tr
 2. **Exit Crush Risks:** Static exit signage sends crowds blindly into congested corridors or active incident zones.
 3. **Delayed Emergency Response:** During medical emergencies or crowd surges, cell towers congest, responders lack exact meter-level location context, and command rooms lack early-warning density forecasts.
 
-**SafeFlow** solves all three by combining **real-time GPS geofencing & congestion-aware Dijkstra routing** with **multi-modal RFID/NFC/QR gate access control** inside a crash-resilient, edge-hosted web platform and companion Android wrapper.
+**Vexor** solves all three by combining **real-time GPS geofencing & congestion-aware Dijkstra routing** with **multi-modal RFID/NFC/QR gate access control** inside a crash-resilient, edge-hosted web platform and companion Android wrapper.
 
 ---
 
 ## Competitive Feature Matrix (Blended + Novel Capabilities)
 
-| Capability | Industry Inspiration | SafeFlow Implementation |
+| Capability | Industry Inspiration | Vexor Implementation |
 | :--- | :--- | :--- |
 | **RFID Gate Control & Tiering** | Intellitix | Multi-modal gate terminal supporting **Web NFC (`NDEFReader`)**, **USB/Bluetooth HID keyboard-wedge RFID**, **Camera QR (`BarcodeDetector` + `jsQR`)**, VIP tier enforcement, and instant wristband revocation |
 | **Anti-Passback & Reconciliation** | Enterprise Access Systems | Blocks duplicate entry scans without prior exit (`PASSBACK_DUPLICATE`) with supervisor override & live net inside headcount |
@@ -37,9 +39,9 @@ High-density live events (stadium concerts, music festivals, sporting arenas, tr
 | **One-Tap SOS & Proximity Dispatch** | CriticalArc SafeZone | Attaches GPS coordinates + accuracy + RFID ICE/medical metadata and auto-matches closest available responder by meter distance |
 | **Spatial Venue Digital Twin** | OnePlan | High-DPI vector blueprint showing live zone halos, gate status (`Open` / `Hold` / `Closed`), responders, incidents, and interactive GPS testing |
 | **Incident Triage & Audit Pack** | Halo Solutions | Structured `Triage → Assigned → Responding → Monitoring → Closed` workflow with SLA timers and 1-click JSON/CSV compliance export |
-| **Crush Early-Warning Forecast** | *SafeFlow Innovation* | Calculates Fruin density (`people/m²`) + net inflow rate (`inflow - outflow/min`) to predict **minutes until critical threshold** before crush conditions occur |
-| **Weighted Safe Evacuation Graph** | *SafeFlow Innovation* | Dynamic Dijkstra pathfinder automatically routes guests *around* >85% surge zones and critical hazards to the safest open Exit, Medical Post, or Hydration point |
-| **Offline-Resilient Stadium Mode** | *SafeFlow Innovation* | Service Worker (`sw.js`) caches the app shell locally; Gate Terminal buffers scans offline and reconciles when uplink returns |
+| **Crush Early-Warning Forecast** | *Vexor Innovation* | Calculates Fruin density (`people/m²`) + net inflow rate (`inflow - outflow/min`) to predict **minutes until critical threshold** before crush conditions occur |
+| **Weighted Safe Evacuation Graph** | *Vexor Innovation* | Dynamic Dijkstra pathfinder automatically routes guests *around* >85% surge zones and critical hazards to the safest open Exit, Medical Post, or Hydration point |
+| **Offline-Resilient Stadium Mode** | *Vexor Innovation* | Service Worker (`sw.js`) caches the app shell locally; Gate Terminal buffers scans offline and reconciles when uplink returns |
 
 ---
 
@@ -83,7 +85,7 @@ npm run build
 
 ## Free, High-Scale Deployment (Millions of Users, $0 Origin Cost)
 
-Unlike container-based trial tiers that sleep, throttle, or hit RAM limits under viral traffic spikes, SafeFlow compiles to a **pure static edge bundle (`dist/`)** with an offline **Service Worker (`public/sw.js`)** and strict security/caching headers (`public/_headers`).
+Unlike container-based trial tiers that sleep, throttle, or hit RAM limits under viral traffic spikes, **Vexor** compiles to a **pure static edge bundle (`dist/`)** with an offline **Service Worker (`public/sw.js`)** and strict security/caching headers (`public/_headers`).
 
 ### Option A: Cloudflare Pages (Recommended — Free & Unlimited Static Bandwidth)
 
@@ -91,7 +93,7 @@ Unlike container-based trial tiers that sleep, throttle, or hit RAM limits under
 - **Deploy via CLI:**
   ```bash
   npm run build
-  npx wrangler pages deploy dist --project-name=safeflow-web
+  npx wrangler pages deploy dist --project-name=vexor-web
   ```
 - **Or connect GitHub directly in Cloudflare Dashboard:**
   - **Build command:** `npm run build`
@@ -106,8 +108,8 @@ A ready-to-use GitHub Actions workflow is included at [`.github/workflows/deploy
 ## Android Companion App
 
 The extracted & upgraded Android wrapper lives under [`android/`](android/). It includes:
-- Fullscreen immersive `WebView` (`MainActivity.java`) with `ACCESS_FINE_LOCATION`, `CAMERA`, and `NFC` permissions wired for live GPS and QR/NFC scanning.
-- Editable deployment URL setup dialog (`DEFAULT_URL = "https://safeflow-web.pages.dev"`) so you can point the APK to your Cloudflare Pages URL without recompiling.
+- Fullscreen immersive `WebView` (`com.vexor.app.MainActivity`) with `ACCESS_FINE_LOCATION`, `CAMERA`, and `NFC` permissions wired for live GPS and QR/NFC scanning.
+- Editable deployment URL setup dialog (`DEFAULT_URL = "https://vexor-web.pages.dev"`) so you can point the APK to your Cloudflare Pages URL without recompiling.
 
 ---
 
@@ -115,11 +117,11 @@ The extracted & upgraded Android wrapper lives under [`android/`](android/). It 
 
 ```text
 ├── .github/workflows/deploy-pages.yml   # GitHub Pages automated CI/CD
-├── android/                             # Android Studio / Gradle WebView project
+├── android/                             # Android Studio / Gradle WebView project (com.vexor.app)
 ├── public/
-│   ├── _headers                         # Cloudflare CSP, HSTS-ready & immutable cache headers
+│   ├── _headers                         # Cloudflare CSP & immutable cache headers
 │   ├── _redirects                       # SPA fallback routing
-│   ├── icon.svg                         # Adaptive vector app mark
+│   ├── icon.svg                         # Custom Vexor vector prism logo
 │   ├── manifest.webmanifest             # PWA installability manifest
 │   ├── sw.js                            # Offline-first stadium Service Worker
 │   └── theme-init.js                    # Zero-FOUC system/light/dark bootstrap
@@ -141,21 +143,6 @@ The extracted & upgraded Android wrapper lives under [`android/`](android/). It 
 ├── LICENSE                              # MIT License
 └── README.md
 ```
-
----
-
-## Modern / Gen Z Brand Name Concepts
-
-If you decide to rebrand **SafeFlow** for launch, hackathon pitches, or commercial rollout:
-
-| Name | Vibe / Hook | Positioning |
-| :--- | :--- | :--- |
-| **Vexor** | Sharp, kinetic, futuristic | *"Zero bottlenecks. Instant response."* |
-| **PulseGrid** | Live crowd telemetry & spatial intelligence | Real-time venue heartbeat & RFID pulse |
-| **GateZero** | Frictionless entry & zero-crush exits | Anti-queue RFID gates + AI egress |
-| **FlowState** | Smooth Gen Z wellness/kinetic energy | Keeping 100k+ crowds moving effortlessly |
-| **Kinetix** | High-energy motion & crowd physics | Crowd-crush prevention & GPS wayfinding |
-| **BeaconX** | Modern safety & emergency clarity | Tap-in wristband + instant GPS rescue |
 
 ---
 

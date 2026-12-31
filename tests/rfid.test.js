@@ -4,13 +4,13 @@ import { createInitialState } from '../src/engines/store.js';
 
 describe('RFID wristband gate validation & anti-passback', () => {
   it('normalizes tag identifiers cleanly', () => {
-    expect(normalizeTagId(' sf-2026-041 \n')).toBe('SF-2026-041');
+    expect(normalizeTagId(' vx-2026-041 \n')).toBe('VX-2026-041');
   });
 
   it('blocks revoked wristbands immediately', () => {
     const s = createInitialState();
     const gate = s.gates[0];
-    const res = evaluateWristbandScan('SF-2026-999', {
+    const res = evaluateWristbandScan('VX-2026-999', {
       attendees: s.attendees,
       gate,
       direction: 'entry'
@@ -22,8 +22,8 @@ describe('RFID wristband gate validation & anti-passback', () => {
   it('enforces anti-passback on duplicate entry unless overridden', () => {
     const s = createInitialState();
     const gate = s.gates[0];
-    // SF-2026-041 starts Inside
-    const blocked = evaluateWristbandScan('SF-2026-041', {
+    // VX-2026-041 starts Inside
+    const blocked = evaluateWristbandScan('VX-2026-041', {
       attendees: s.attendees,
       gate,
       direction: 'entry',
@@ -32,7 +32,7 @@ describe('RFID wristband gate validation & anti-passback', () => {
     expect(blocked.outcome).toBe('WARN');
     expect(blocked.reasonCode).toBe('PASSBACK_DUPLICATE');
 
-    const allowed = evaluateWristbandScan('SF-2026-041', {
+    const allowed = evaluateWristbandScan('VX-2026-041', {
       attendees: s.attendees,
       gate,
       direction: 'entry',
@@ -44,8 +44,8 @@ describe('RFID wristband gate validation & anti-passback', () => {
   it('enforces VIP tier on restricted portal', () => {
     const s = createInitialState();
     const vipGate = s.gates.find((g) => g.id === 'G-VIP');
-    // SF-2026-176 is GA and Exited
-    const res = evaluateWristbandScan('SF-2026-176', {
+    // VX-2026-176 is GA and Exited
+    const res = evaluateWristbandScan('VX-2026-176', {
       attendees: s.attendees,
       gate: vipGate,
       direction: 'entry'

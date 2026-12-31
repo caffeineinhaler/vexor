@@ -1,9 +1,9 @@
 import QRCode from 'qrcode';
-import { SafeFlowStore } from './engines/store.js';
+import { VexorStore } from './engines/store.js';
 import { watchLiveGPS } from './engines/gps.js';
 import { createHidScannerListener, startCameraQrScanner, startWebNfcScan } from './engines/rfid.js';
 import { buildAuditCsv, triggerFileDownload } from './engines/telemetry.js';
-import { esc, icon } from './ui/icons.js';
+import { esc, icon, vexorLogo } from './ui/icons.js';
 import { themeToggleButton } from './ui/components.js';
 import { attachLightDismissFallback, renderDialogContent } from './ui/dialogs.js';
 import { renderLanding } from './ui/landing.js';
@@ -11,7 +11,7 @@ import { renderAttendeePage } from './ui/attendeePortal.js';
 import { renderStaffPage } from './ui/staffPortal.js';
 import { renderAdminPage } from './ui/adminPortal.js';
 
-const store = new SafeFlowStore();
+const store = new VexorStore();
 const qrSvgCache = new Map();
 
 let stopGpsWatcher = null;
@@ -123,9 +123,9 @@ function renderPortalShell(state, ctx, storedTheme) {
     <div class="portal-shell">
       <aside class="portal-sidebar" aria-label="Workspace navigation">
         <div class="brand-lockup">
-          <div class="brand-emblem">${icon('shield')}</div>
+          <div class="brand-emblem">${vexorLogo('side')}</div>
           <div>
-            <div class="brand-name">SafeFlow</div>
+            <div class="brand-name">Vexor</div>
             <div class="brand-tag">${esc(roleName)}</div>
           </div>
         </div>
@@ -142,7 +142,7 @@ function renderPortalShell(state, ctx, storedTheme) {
       <div class="portal-content">
         <header class="glass-topbar">
           <div class="brand-lockup">
-            <div class="brand-emblem">${icon(state.role === 'user' ? 'user' : state.role === 'staff' ? 'scan' : 'shield')}</div>
+            <div class="brand-emblem">${vexorLogo('top')}</div>
             <div>
               <div class="brand-name">${esc(roleName)}</div>
               <div class="brand-tag">${esc(state.venueAnchor.name)}</div>
@@ -208,8 +208,8 @@ function renderApp() {
 
     document.title =
       state.screen === 'landing'
-        ? 'SafeFlow — Venue Safety & Flow OS'
-        : `${state.role === 'user' ? 'Attendee' : state.role === 'staff' ? 'Gate Staff' : 'Command'} | SafeFlow`;
+        ? 'Vexor — Crowd Flow & Safety OS'
+        : `${state.role === 'user' ? 'Attendee' : state.role === 'staff' ? 'Gate Staff' : 'Command'} | Vexor`;
 
     root.innerHTML =
       state.screen === 'landing' ? renderLanding(state, ctx, storedTheme) : renderPortalShell(state, ctx, storedTheme);
@@ -229,7 +229,7 @@ function renderApp() {
       stopMediaScanners();
     }
   } catch (err) {
-    console.error('[SafeFlow] Render guard caught error:', err);
+    console.error('[Vexor] Render guard caught error:', err);
     showRecoveryBanner(err?.message);
   }
 }
@@ -240,7 +240,7 @@ function showRecoveryBanner(message) {
   root.innerHTML = `
     <main class="landing-main" style="max-inline-size:640px">
       <section class="apple-panel panel-body stack-col">
-        <h1>SafeFlow Safe Recovery</h1>
+        <h1>Vexor Safe Recovery</h1>
         <p class="row-copy">A temporary UI error occurred (${esc(message || 'Unexpected state')}). Your local operational data is safe.</p>
         <div class="toolbar">
           <button type="button" class="btn btn-primary" data-action="reset-demo">Reset Demo State</button>
@@ -471,7 +471,7 @@ function bindEvents() {
         store.sendBroadcast({
           severity: 'critical',
           title: 'Emergency Action Required',
-          message: 'Follow green SafeFlow GPS exit markers calmly. All emergency egress gates are open.',
+          message: 'Follow green Vexor GPS exit markers calmly. All emergency egress gates are open.',
           zone: 'All zones',
           audience: 'All attendees & staff',
           channel: 'App, SMS, PA, Signage'
@@ -501,8 +501,8 @@ function bindEvents() {
         break;
       case 'export-audit-csv': {
         const csv = buildAuditCsv(s.audit);
-        triggerFileDownload('safeflow-audit-pack.csv', csv, 'text/csv;charset=utf-8');
-        pushToast('Audit Exported', 'Downloaded safeflow-audit-pack.csv', 'success');
+        triggerFileDownload('vexor-audit-pack.csv', csv, 'text/csv;charset=utf-8');
+        pushToast('Audit Exported', 'Downloaded vexor-audit-pack.csv', 'success');
         break;
       }
       case 'export-audit-json': {
@@ -511,8 +511,8 @@ function bindEvents() {
           null,
           2
         );
-        triggerFileDownload('safeflow-compliance-pack.json', payload, 'application/json');
-        pushToast('Compliance Pack Exported', 'Downloaded safeflow-compliance-pack.json', 'success');
+        triggerFileDownload('vexor-compliance-pack.json', payload, 'application/json');
+        pushToast('Compliance Pack Exported', 'Downloaded vexor-compliance-pack.json', 'success');
         break;
       }
       case 'reset-demo':
@@ -597,11 +597,11 @@ function registerServiceWorker() {
 }
 
 window.addEventListener('error', (event) => {
-  console.error('[SafeFlow] Global error:', event.error || event.message);
+  console.error('[Vexor] Global error:', event.error || event.message);
 });
 
 window.addEventListener('unhandledrejection', (event) => {
-  console.error('[SafeFlow] Unhandled rejection:', event.reason);
+  console.error('[Vexor] Unhandled rejection:', event.reason);
 });
 
 store.subscribe((_, event) => {

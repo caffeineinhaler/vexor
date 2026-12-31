@@ -1,4 +1,4 @@
-import { esc, icon } from './icons.js';
+import { esc, icon, vexorLogo } from './icons.js';
 import { scenarioPills, statusBadge, themeToggleButton } from './components.js';
 import { renderVenueMap } from './venueMap.js';
 
@@ -10,10 +10,10 @@ export function renderLanding(state, ctx, storedTheme) {
     <div class="landing-shell">
       <header class="glass-topbar">
         <div class="brand-lockup">
-          <div class="brand-emblem">${icon('shield')}</div>
+          <div class="brand-emblem">${vexorLogo('landing')}</div>
           <div>
-            <div class="brand-name">SafeFlow</div>
-            <div class="brand-tag">Venue Safety &amp; Flow OS</div>
+            <div class="brand-name">Vexor</div>
+            <div class="brand-tag">Crowd Flow &amp; Safety OS</div>
           </div>
         </div>
         <div class="topbar-actions">
@@ -29,7 +29,7 @@ export function renderLanding(state, ctx, storedTheme) {
             <span class="eyebrow">GPS + RFID High-Density Venue Platform</span>
             <h1 id="hero-title">Entry, exit, and emergency response. Perfected for massive crowds.</h1>
             <p class="hero-lead">
-              Built for stadiums, music festivals, and transit plazas. SafeFlow fuses sub-second RFID wristband gates, live device GPS geofencing, congestion-aware evacuation routing, and predictive crowd-crush command—all running crash-free on global edge infrastructure.
+              Built for stadiums, music festivals, and transit plazas. Vexor fuses sub-second RFID wristband gates, live device GPS geofencing, congestion-aware evacuation routing, and predictive crowd-crush command—all running crash-free on global edge infrastructure.
             </p>
             <div class="hero-cta-row">
               <button type="button" class="btn btn-primary btn-lg" data-action="launch-role" data-role="admin">

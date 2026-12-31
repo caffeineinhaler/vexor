@@ -13,7 +13,7 @@ export function renderDialogContent(kind, state, ctx) {
       <div class="dialog-head">
         <div>
           <span class="eyebrow">2-Minute Walkthrough</span>
-          <h1 id="dialog-title">How SafeFlow Works</h1>
+          <h1 id="dialog-title">How Vexor Works</h1>
         </div>
         <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close walkthrough">${icon('x')}</button></form>
       </div>

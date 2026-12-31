@@ -1,5 +1,5 @@
-const CACHE_NAME = 'safeflow-edge-v2';
-const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'vexor-edge-v1';
+const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './theme-init.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -23,7 +23,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigations, cache-first for hashed static assets
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(req)

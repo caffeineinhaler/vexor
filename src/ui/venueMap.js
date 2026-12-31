@@ -119,16 +119,16 @@ export function renderVenueMap(state, ctx, { compact = false, interactiveGps = t
         class="venue-svg ${interactiveGps ? 'is-interactive' : ''}"
         viewBox="0 0 ${W} ${H}"
         role="img"
-        aria-label="Live SafeFlow venue digital twin map showing zones, gates, safe GPS exit path, and your current position"
+        aria-label="Live Vexor venue digital twin map showing zones, gates, safe GPS exit path, and your current position"
         ${interactiveGps ? 'data-action="map-move-gps"' : ''}
       >
         <defs>
-          <pattern id="sfGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <pattern id="vxGrid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" fill="none" class="map-grid-line"/>
           </pattern>
         </defs>
         <rect x="0" y="0" width="${W}" height="${H}" class="map-bg"/>
-        <rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="20" fill="url(#sfGrid)" class="map-perimeter"/>
+        <rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="20" fill="url(#vxGrid)" class="map-perimeter"/>
         ${edgesSvg}
         ${zonesSvg}
         ${routeSvg}

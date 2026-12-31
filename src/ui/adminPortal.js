@@ -404,7 +404,7 @@ function adminAlertsPage(state) {
           </div>
           <div class="field-full">
             <label for="ad-msg">Actionable Instruction</label>
-            <textarea id="ad-msg" name="message" required>Follow green SafeFlow GPS markers toward North Concourse and East Relief Exit for rapid departure.</textarea>
+            <textarea id="ad-msg" name="message" required>Follow green Vexor GPS markers toward North Concourse and East Relief Exit for rapid departure.</textarea>
           </div>
           <div class="field-full toolbar">
             <button type="submit" class="btn btn-primary">${icon('send')}<span>Send Targeted Alert</span></button>
@@ -518,10 +518,10 @@ function adminSettingsPage(state, storedTheme) {
           <div class="edge-box">
             <h3>Recommended Free High-Traffic Hosting: Cloudflare Pages</h3>
             <p class="edge-copy">
-              Railway's trial limits stop containers under load. SafeFlow builds to a zero-server static edge bundle (<code>dist/</code>) with an offline Service Worker (<code>sw.js</code>) ready for <strong>Cloudflare Pages Free Tier</strong> (unlimited static bandwidth &amp; global CDN PoPs) or <strong>GitHub Pages</strong>.
+              Railway's trial limits stop containers under load. Vexor builds to a zero-server static edge bundle (<code>dist/</code>) with an offline Service Worker (<code>sw.js</code>) ready for <strong>Cloudflare Pages Free Tier</strong> (unlimited static bandwidth &amp; global CDN PoPs) or <strong>GitHub Pages</strong>.
             </p>
             <pre class="code-mini" tabindex="0"><code>npm run build
-npx wrangler pages deploy dist --project-name=safeflow-web</code></pre>
+npx wrangler pages deploy dist --project-name=vexor-web</code></pre>
           </div>
         </div>
       </section>

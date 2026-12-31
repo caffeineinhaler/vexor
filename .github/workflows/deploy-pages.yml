@@ -1,4 +1,4 @@
-name: Deploy SafeFlow to GitHub Pages
+name: Deploy Vexor to GitHub Pages
 
 on:
   push:

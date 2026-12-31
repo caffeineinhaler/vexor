@@ -96,8 +96,8 @@ function staffScannerPage(state) {
               id="rfid-input"
               name="tag"
               data-rfid-capture
-              placeholder="Tap NFC/HID scanner or enter tag (e.g. SF-2026-041)"
-              value="SF-2026-041"
+              placeholder="Tap NFC/HID scanner or enter tag (e.g. VX-2026-041)"
+              value="VX-2026-041"
             />
             <button type="submit" class="btn btn-primary">${icon('scan')}<span>Verify Tag</span></button>
           </form>
@@ -123,10 +123,10 @@ function staffScannerPage(state) {
           <div class="field-full">
             <div class="meta-text" style="margin-bottom:8px">Quick Simulation Tags:</div>
             <div class="chip-row">
-              <button type="button" class="btn btn-ghost btn-sm" data-action="quick-scan" data-tag="SF-2026-041">SF-2026-041 (All-Access)</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-action="quick-scan" data-tag="SF-2026-109">SF-2026-109 (VIP Medical)</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-action="quick-scan" data-tag="SF-2026-176">SF-2026-176 (Exited)</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-action="quick-scan" data-tag="SF-2026-999">SF-2026-999 (Revoked)</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="quick-scan" data-tag="VX-2026-041">VX-2026-041 (All-Access)</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="quick-scan" data-tag="VX-2026-109">VX-2026-109 (VIP Medical)</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="quick-scan" data-tag="VX-2026-176">VX-2026-176 (Exited)</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="quick-scan" data-tag="VX-2026-999">VX-2026-999 (Revoked)</button>
             </div>
           </div>
 
