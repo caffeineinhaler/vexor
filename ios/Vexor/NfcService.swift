@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import CoreNFC
 
 /// 13.56MHz HF RFID / NFC Wristband Reader using Apple CoreNFC.

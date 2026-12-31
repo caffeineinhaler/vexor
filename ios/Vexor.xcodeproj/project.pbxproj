@@ -237,7 +237,7 @@
 
 /* Begin XCConfigurationList section */
 		F1000001 /* Build configuration list for PBXProject "Vexor" */ = {
-			isa = XCBuildConfigurationList;
+			isa = XCConfigurationList;
 			buildConfigurations = (
 				H1000001 /* Debug */,
 				H1000002 /* Release */,
@@ -246,7 +246,7 @@
 			defaultConfigurationName = Release;
 		};
 		F1000002 /* Build configuration list for PBXNativeTarget "Vexor" */ = {
-			isa = XCBuildConfigurationList;
+			isa = XCConfigurationList;
 			buildConfigurations = (
 				H1000003 /* Debug */,
 				H1000004 /* Release */,

@@ -8,6 +8,7 @@ struct ContentView: View {
     @StateObject private var meshService = MeshRelayService()
     @State private var showSetupSheet = false
     @State private var draftUrl = ""
+    @State private var rustCoreVerified = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -26,7 +27,7 @@ struct ContentView: View {
                 Circle()
                     .fill(locationService.powerMode == "high" ? Color.red : Color.green)
                     .frame(width: 8, height: 8)
-                Text("Vexor · \(locationService.powerMode.uppercased()) RF · Mesh \(meshService.connectedPeers.count)")
+                Text("Vexor\(rustCoreVerified ? " Core" : "") · \(locationService.powerMode.uppercased()) RF · Mesh \(meshService.connectedPeers.count)")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.92))
                 Spacer()
@@ -50,6 +51,15 @@ struct ContentView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .background(.ultraThinMaterial)
+        }
+        .onAppear {
+            let mode = VexorCoreBridge.selectPowerMode(
+                batteryPct: 80,
+                isCharging: false,
+                zoneDensityPct: 20,
+                sosActive: false
+            )
+            rustCoreVerified = !mode.isEmpty
         }
         .sheet(isPresented: $showSetupSheet) {
             NavigationStack {

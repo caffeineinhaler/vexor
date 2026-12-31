@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import CoreLocation
 
 /// Adaptive Low-Frequency / High-Frequency CoreLocation manager for iOS battery preservation.
